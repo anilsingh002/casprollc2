@@ -325,8 +325,8 @@ function initContactForms() {
 
       const fullName = (firstName + ' ' + lastName).trim() || 'Prospective Client';
 
-      // Background submission directly to support@casprollc.com without opening external mail client
-      fetch('https://formsubmit.co/ajax/support@casprollc.com', {
+      // Background submission directly to casprollc2022@gmail.com without opening external mail client
+      fetch('https://formsubmit.co/ajax/casprollc2022@gmail.com', {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
@@ -349,7 +349,7 @@ function initContactForms() {
         submitBtn.innerHTML = originalText;
         submitBtn.disabled = false;
         contactForm.reset();
-        showToast('Inquiry sent directly to support@casprollc.com! Our Solutions Architect will reach out in less than 24 hours.', 'success');
+        showToast('Inquiry sent directly to casprollc2022@gmail.com! Our Solutions Architect will reach out in less than 24 hours.', 'success');
       });
     });
   }
@@ -367,8 +367,8 @@ function initContactForms() {
       const service = modalForm.querySelector('[name="service"], #modalService, select')?.value || 'Discovery Consultation';
       const message = modalForm.querySelector('[name="message"], #modalMessage, textarea')?.value || '';
 
-      // Direct background transmission to support@casprollc.com without opening mail clients
-      fetch('https://formsubmit.co/ajax/support@casprollc.com', {
+      // Direct background transmission to casprollc2022@gmail.com without opening mail clients
+      fetch('https://formsubmit.co/ajax/casprollc2022@gmail.com', {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
@@ -395,7 +395,7 @@ function initContactForms() {
           modal.setAttribute('aria-hidden', 'true');
           document.body.style.overflow = '';
         }
-        showToast('Discovery Call Request sent directly to support@casprollc.com! We will confirm your calendar invitation shortly.', 'success');
+        showToast('Discovery Call Request sent directly to casprollc2022@gmail.com! We will confirm your calendar invitation shortly.', 'success');
       });
     });
   }
@@ -406,7 +406,7 @@ function initContactForms() {
       const emailInput = newsletterForm.querySelector('input[type="email"]');
       const emailVal = emailInput ? emailInput.value : '';
       if (emailVal) {
-        fetch('https://formsubmit.co/ajax/support@casprollc.com', {
+        fetch('https://formsubmit.co/ajax/casprollc2022@gmail.com', {
           method: 'POST',
           headers: {
             'Content-Type': 'application/json',
@@ -479,7 +479,7 @@ function initMailtoInterceptors() {
   mailtoLinks.forEach(link => {
     link.addEventListener('click', (e) => {
       e.preventDefault();
-      const email = 'support@casprollc.com';
+      const email = 'casprollc2022@gmail.com';
 
       // Copy email to clipboard with fallback
       if (navigator.clipboard && navigator.clipboard.writeText) {
@@ -501,16 +501,16 @@ function initMailtoInterceptors() {
         pageContactForm.scrollIntoView({ behavior: 'smooth', block: 'center' });
         const firstInput = pageContactForm.querySelector('input, textarea');
         if (firstInput) firstInput.focus();
-        showToast('Email support@casprollc.com copied! Send your message directly using the form below.', 'info');
+        showToast('Email casprollc2022@gmail.com copied! Send your message directly using the form below.', 'info');
       } else if (discoveryModal) {
         discoveryModal.classList.add('active');
         discoveryModal.setAttribute('aria-hidden', 'false');
         document.body.style.overflow = 'hidden';
         const modalFirstInput = discoveryModal.querySelector('input, textarea');
         if (modalFirstInput) modalFirstInput.focus();
-        showToast('Email support@casprollc.com copied! Send your message directly using the form below.', 'info');
+        showToast('Email casprollc2022@gmail.com copied! Send your message directly using the form below.', 'info');
       } else {
-        showToast('Email support@casprollc.com copied to clipboard!', 'info');
+        showToast('Email casprollc2022@gmail.com copied to clipboard!', 'info');
       }
     });
   });
