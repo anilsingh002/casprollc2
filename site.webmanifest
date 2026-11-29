@@ -1,0 +1,22 @@
+{
+  "name": "CASPRO Consulting - Enterprise IT & Software Consulting",
+  "short_name": "CASPRO",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#070a11",
+  "theme_color": "#070a11",
+  "description": "Enterprise IT consulting, custom software engineering, cloud modernization, and SAP GRC security governance.",
+  "icons": [
+    {
+      "src": "/assets/images/favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "/assets/images/apple-touch-icon.png",
+      "sizes": "180x180",
+      "type": "image/png"
+    }
+  ]
+}
