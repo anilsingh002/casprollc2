@@ -21,27 +21,29 @@ document.addEventListener('DOMContentLoaded', () => {
 /* -------------------------------------------------------------------------- */
 function initThemeToggle() {
   document.documentElement.setAttribute('data-theme', 'dark');
-  try {
-    localStorage.setItem('caspro-theme', 'dark');
-  } catch (e) {
-    /* storage catch */
-  }
 }
 
 /* -------------------------------------------------------------------------- */
-/* Sticky Navigation Bar on Scroll                                            */
+/* Sticky Navigation Bar on Scroll (Throttled for 60fps)                       */
 /* -------------------------------------------------------------------------- */
 function initStickyHeader() {
   const header = document.querySelector('.header-nav');
   if (!header) return;
 
+  let ticking = false;
   window.addEventListener('scroll', () => {
-    if (window.scrollY > 40) {
-      header.classList.add('scrolled');
-    } else {
-      header.classList.remove('scrolled');
+    if (!ticking) {
+      window.requestAnimationFrame(() => {
+        if (window.scrollY > 30) {
+          header.classList.add('scrolled');
+        } else {
+          header.classList.remove('scrolled');
+        }
+        ticking = false;
+      });
+      ticking = true;
     }
-  });
+  }, { passive: true });
 }
 
 /* -------------------------------------------------------------------------- */
