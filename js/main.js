@@ -13,6 +13,7 @@ document.addEventListener('DOMContentLoaded', () => {
   initModalHandling();
   initContactForms();
   initFaqAccordions();
+  initMailtoInterceptors();
 });
 
 /* -------------------------------------------------------------------------- */
@@ -49,19 +50,49 @@ function initStickyHeader() {
 function initMobileNav() {
   const toggleBtn = document.querySelector('.mobile-menu-toggle');
   const navMenu = document.querySelector('.nav-menu');
+  const headerNav = document.querySelector('.header-nav');
 
   if (toggleBtn && navMenu) {
-    toggleBtn.addEventListener('click', () => {
-      navMenu.classList.toggle('open');
+    const closeMenu = () => {
+      navMenu.classList.remove('open');
+      toggleBtn.innerHTML = '&#9776;';
+      toggleBtn.setAttribute('aria-expanded', 'false');
+      document.body.classList.remove('nav-open');
+    };
+
+    const openMenu = () => {
+      navMenu.classList.add('open');
+      toggleBtn.innerHTML = '&times;';
+      toggleBtn.setAttribute('aria-expanded', 'true');
+      document.body.classList.add('nav-open');
+    };
+
+    toggleBtn.addEventListener('click', (e) => {
+      e.stopPropagation();
       const isOpen = navMenu.classList.contains('open');
-      toggleBtn.innerHTML = isOpen ? '&times;' : '&#9776;';
+      if (isOpen) {
+        closeMenu();
+      } else {
+        openMenu();
+      }
     });
 
     document.querySelectorAll('.nav-link').forEach(link => {
       link.addEventListener('click', () => {
-        navMenu.classList.remove('open');
-        if (toggleBtn) toggleBtn.innerHTML = '&#9776;';
+        closeMenu();
       });
+    });
+
+    document.addEventListener('click', (e) => {
+      if (navMenu.classList.contains('open') && headerNav && !headerNav.contains(e.target)) {
+        closeMenu();
+      }
+    });
+
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && navMenu.classList.contains('open')) {
+        closeMenu();
+      }
     });
   }
 }
@@ -226,22 +257,41 @@ function initModalHandling() {
 
   if (!modalOverlay) return;
 
+  const openModal = () => {
+    modalOverlay.classList.add('active');
+    modalOverlay.setAttribute('aria-hidden', 'false');
+    document.body.style.overflow = 'hidden';
+  };
+
+  const closeModal = () => {
+    modalOverlay.classList.remove('active');
+    modalOverlay.setAttribute('aria-hidden', 'true');
+    document.body.style.overflow = '';
+  };
+
   openBtns.forEach(btn => {
     btn.addEventListener('click', (e) => {
       e.preventDefault();
-      modalOverlay.classList.add('active');
+      openModal();
     });
   });
 
   if (closeBtn) {
-    closeBtn.addEventListener('click', () => {
-      modalOverlay.classList.remove('active');
+    closeBtn.addEventListener('click', (e) => {
+      e.preventDefault();
+      closeModal();
     });
   }
 
   modalOverlay.addEventListener('click', (e) => {
     if (e.target === modalOverlay) {
-      modalOverlay.classList.remove('active');
+      closeModal();
+    }
+  });
+
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && modalOverlay.classList.contains('active')) {
+      closeModal();
     }
   });
 }
@@ -259,8 +309,8 @@ function initContactForms() {
       e.preventDefault();
       const submitBtn = contactForm.querySelector('button[type="submit"]');
       const originalText = submitBtn.innerText;
-      submitBtn.innerText = 'Transmitting securely...';
       submitBtn.disabled = true;
+      submitBtn.innerHTML = '<span style="display:inline-flex; align-items:center; justify-content:center; gap:8px;"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="animation: spin 1s linear infinite;"><circle cx="12" cy="12" r="10" stroke-opacity="0.25"></circle><path d="M12 2a10 10 0 0 1 10 10"></path></svg>Transmitting securely...</span>';
 
       // Extract values
       const firstName = contactForm.querySelector('[name="firstName"], #contactFirstName, input[type="text"]')?.value || '';
@@ -272,19 +322,8 @@ function initContactForms() {
       const message = contactForm.querySelector('[name="message"], #contactMessage, textarea')?.value || '';
 
       const fullName = (firstName + ' ' + lastName).trim() || 'Prospective Client';
-      const mailSubject = encodeURIComponent(`CASPRO Consulting Inquiry: ${service} - ${company || fullName}`);
-      const mailBody = encodeURIComponent(
-        `New Inquiry from CASPRO Website:\n\n` +
-        `Client Name: ${fullName}\n` +
-        `Email: ${email}\n` +
-        `Phone: ${phone}\n` +
-        `Company: ${company}\n` +
-        `Practice: ${service}\n\n` +
-        `How We Can Help / Requirements:\n${message}\n\n` +
-        `Target SLA: Less than 24 hours`
-      );
 
-      // Background submission
+      // Background submission directly to support@casprollc.com without opening external mail client
       fetch('https://formsubmit.co/ajax/support@casprollc.com', {
         method: 'POST',
         headers: {
@@ -298,22 +337,18 @@ function initContactForms() {
           phone: phone,
           company: company,
           service: service,
-          requirements: message
+          how_we_can_help: message,
+          target_sla: 'less than 24 hours'
         })
-      }).catch(() => {});
-
-      // Direct email trigger to support@casprollc.com
-      const mailtoUrl = `mailto:support@casprollc.com?subject=${mailSubject}&body=${mailBody}`;
-      setTimeout(() => {
-        window.location.href = mailtoUrl;
-      }, 300);
-
-      setTimeout(() => {
-        submitBtn.innerText = originalText;
+      })
+      .then(res => res.json())
+      .catch(() => ({}))
+      .finally(() => {
+        submitBtn.innerHTML = originalText;
         submitBtn.disabled = false;
         contactForm.reset();
-        showToast('Inquiry sent to support@casprollc.com! Our Solutions Architect will reach out in less than 24 hours.', 'success');
-      }, 1000);
+        showToast('Inquiry sent directly to support@casprollc.com! Our Solutions Architect will reach out in less than 24 hours.', 'success');
+      });
     });
   }
 
@@ -322,25 +357,15 @@ function initContactForms() {
       e.preventDefault();
       const submitBtn = modalForm.querySelector('button[type="submit"]');
       const originalText = submitBtn.innerText;
-      submitBtn.innerText = 'Transmitting securely...';
       submitBtn.disabled = true;
+      submitBtn.innerHTML = '<span style="display:inline-flex; align-items:center; justify-content:center; gap:8px;"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="animation: spin 1s linear infinite;"><circle cx="12" cy="12" r="10" stroke-opacity="0.25"></circle><path d="M12 2a10 10 0 0 1 10 10"></path></svg>Transmitting securely...</span>';
 
       const name = modalForm.querySelector('[name="name"], #modalName, input[type="text"]')?.value || 'Prospective Client';
       const email = modalForm.querySelector('[name="email"], #modalEmail, input[type="email"]')?.value || '';
       const service = modalForm.querySelector('[name="service"], #modalService, select')?.value || 'Discovery Consultation';
       const message = modalForm.querySelector('[name="message"], #modalMessage, textarea')?.value || '';
 
-      const mailSubject = encodeURIComponent(`CASPRO Discovery Call Request: ${service} - ${name}`);
-      const mailBody = encodeURIComponent(
-        `Discovery Call Booking Request:\n\n` +
-        `Name: ${name}\n` +
-        `Email: ${email}\n` +
-        `Area of Interest: ${service}\n` +
-        `Project Summary / Questions:\n${message}\n\n` +
-        `Target SLA: Less than 24 hours`
-      );
-
-      // Background submission
+      // Direct background transmission to support@casprollc.com without opening mail clients
       fetch('https://formsubmit.co/ajax/support@casprollc.com', {
         method: 'POST',
         headers: {
@@ -352,38 +377,52 @@ function initContactForms() {
           name: name,
           email: email,
           area_of_interest: service,
-          project_summary: message
+          project_summary: message,
+          target_sla: 'less than 24 hours'
         })
-      }).catch(() => {});
-
-      // Direct email trigger to support@casprollc.com
-      const mailtoUrl = `mailto:support@casprollc.com?subject=${mailSubject}&body=${mailBody}`;
-      setTimeout(() => {
-        window.location.href = mailtoUrl;
-      }, 300);
-
-      setTimeout(() => {
-        submitBtn.innerText = originalText;
+      })
+      .then(res => res.json())
+      .catch(() => ({}))
+      .finally(() => {
+        submitBtn.innerHTML = originalText;
         submitBtn.disabled = false;
         modalForm.reset();
         const modal = document.getElementById('discoveryModal');
-        if (modal) modal.classList.remove('active');
-        showToast('Discovery Call Request sent to support@casprollc.com! We will confirm your calendar invitation shortly.', 'success');
-      }, 1000);
+        if (modal) {
+          modal.classList.remove('active');
+          modal.setAttribute('aria-hidden', 'true');
+          document.body.style.overflow = '';
+        }
+        showToast('Discovery Call Request sent directly to support@casprollc.com! We will confirm your calendar invitation shortly.', 'success');
+      });
     });
   }
 
   if (newsletterForm) {
     newsletterForm.addEventListener('submit', (e) => {
       e.preventDefault();
+      const emailInput = newsletterForm.querySelector('input[type="email"]');
+      const emailVal = emailInput ? emailInput.value : '';
+      if (emailVal) {
+        fetch('https://formsubmit.co/ajax/support@casprollc.com', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'Accept': 'application/json'
+          },
+          body: JSON.stringify({
+            _subject: `New Newsletter Subscription: ${emailVal}`,
+            email: emailVal,
+            subscription: 'Enterprise Tech Insights'
+          })
+        }).catch(() => {});
+      }
       newsletterForm.reset();
       showToast('Subscribed to CASPRO Enterprise Tech Insights.', 'success');
     });
   }
 }
 
-/* -------------------------------------------------------------------------- */
-/* FAQ Accordions                                                             */
 /* -------------------------------------------------------------------------- */
 function initFaqAccordions() {
   const faqItems = document.querySelectorAll('.faq-item');
@@ -428,4 +467,49 @@ function showToast(message, type = 'info') {
     toast.style.transform = 'translateX(100%)';
     setTimeout(() => toast.remove(), 400);
   }, 4000);
+}
+
+/* -------------------------------------------------------------------------- */
+/* Mailto Links Interceptor (In-Page Contact Without Opening External Apps)   */
+/* -------------------------------------------------------------------------- */
+function initMailtoInterceptors() {
+  const mailtoLinks = document.querySelectorAll('a[href^="mailto:"]');
+  mailtoLinks.forEach(link => {
+    link.addEventListener('click', (e) => {
+      e.preventDefault();
+      const email = 'support@casprollc.com';
+
+      // Copy email to clipboard with fallback
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(email).catch(() => {});
+      } else {
+        const temp = document.createElement('textarea');
+        temp.value = email;
+        document.body.appendChild(temp);
+        temp.select();
+        try { document.execCommand('copy'); } catch (err) {}
+        document.body.removeChild(temp);
+      }
+
+      // Check if on contact page with visible #contactForm
+      const pageContactForm = document.getElementById('contactForm');
+      const discoveryModal = document.getElementById('discoveryModal');
+
+      if (pageContactForm && window.location.pathname.includes('contact')) {
+        pageContactForm.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        const firstInput = pageContactForm.querySelector('input, textarea');
+        if (firstInput) firstInput.focus();
+        showToast('Email support@casprollc.com copied! Send your message directly using the form below.', 'info');
+      } else if (discoveryModal) {
+        discoveryModal.classList.add('active');
+        discoveryModal.setAttribute('aria-hidden', 'false');
+        document.body.style.overflow = 'hidden';
+        const modalFirstInput = discoveryModal.querySelector('input, textarea');
+        if (modalFirstInput) modalFirstInput.focus();
+        showToast('Email support@casprollc.com copied! Send your message directly using the form below.', 'info');
+      } else {
+        showToast('Email support@casprollc.com copied to clipboard!', 'info');
+      }
+    });
+  });
 }

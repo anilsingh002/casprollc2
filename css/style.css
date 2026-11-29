@@ -64,6 +64,11 @@
 html {
   scroll-behavior: smooth;
   font-size: 15px; /* Compact modern base */
+  overflow-x: hidden;
+}
+
+body.nav-open {
+  overflow: hidden;
 }
 
 body {
@@ -853,12 +858,41 @@ p {
 }
 
 .calc-slider {
+  -webkit-appearance: none;
+  appearance: none;
   width: 100%;
-  height: 5px;
+  height: 8px;
   background: rgba(255, 255, 255, 0.08);
   border-radius: 4px;
   outline: none;
   accent-color: var(--accent-cyan);
+}
+
+.calc-slider::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: var(--accent-cyan);
+  box-shadow: 0 0 12px rgba(0, 240, 255, 0.6);
+  cursor: pointer;
+  border: 2px solid #070a11;
+  transition: transform 0.15s ease;
+}
+
+.calc-slider::-webkit-slider-thumb:active {
+  transform: scale(1.18);
+}
+
+.calc-slider::-moz-range-thumb {
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: var(--accent-cyan);
+  box-shadow: 0 0 12px rgba(0, 240, 255, 0.6);
+  cursor: pointer;
+  border: 2px solid #070a11;
 }
 
 .calc-result-panel {
@@ -1289,6 +1323,9 @@ textarea.form-control {
   border-radius: var(--radius-md);
   max-width: 560px;
   width: 100%;
+  max-height: calc(100vh - 32px);
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
   padding: 28px;
   position: relative;
   box-shadow: var(--shadow-lg);
@@ -1482,13 +1519,81 @@ textarea.form-control {
   .case-detail-grid { grid-template-columns: 1fr; }
 }
 
-/* Mobile Devices */
+/* Tablet & Mobile Nav Breakpoint (Drawer Navigation) */
+@media (max-width: 960px) {
+  .header-nav {
+    height: 66px;
+  }
+  .nav-menu {
+    position: fixed;
+    top: 66px;
+    left: 0;
+    width: 100%;
+    background: rgba(12, 16, 28, 0.98);
+    backdrop-filter: blur(20px);
+    -webkit-backdrop-filter: blur(20px);
+    flex-direction: column;
+    padding: 20px 16px 24px;
+    gap: 10px;
+    border-bottom: 1px solid var(--border-glass);
+    box-shadow: 0 20px 40px rgba(0, 0, 0, 0.8);
+    max-height: calc(100vh - 66px);
+    overflow-y: auto;
+    z-index: 999;
+    opacity: 0;
+    visibility: hidden;
+    transform: translateY(-8px);
+    transition: opacity 0.25s cubic-bezier(0.16, 1, 0.3, 1), transform 0.25s cubic-bezier(0.16, 1, 0.3, 1), visibility 0.25s;
+    pointer-events: none;
+    display: flex;
+  }
+  .nav-menu.open {
+    opacity: 1;
+    visibility: visible;
+    transform: translateY(0);
+    pointer-events: auto;
+  }
+  .nav-link {
+    display: flex;
+    width: 100%;
+    min-height: 44px;
+    padding: 12px 16px;
+    font-size: 1.05rem;
+    border-radius: var(--radius-sm);
+    text-align: center;
+    justify-content: center;
+    background: rgba(255, 255, 255, 0.05);
+  }
+  .nav-link:hover, .nav-link.active {
+    background: rgba(0, 240, 255, 0.12);
+  }
+  .nav-link.active::after {
+    display: none;
+  }
+  .mobile-menu-toggle {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 44px;
+    min-height: 44px;
+    background: rgba(255, 255, 255, 0.04);
+    border: 1px solid var(--border-glass);
+    border-radius: var(--radius-sm);
+    color: var(--text-primary);
+    font-size: 1.3rem;
+    cursor: pointer;
+    transition: var(--transition);
+  }
+  .mobile-menu-toggle:hover {
+    border-color: var(--accent-cyan);
+    color: var(--accent-cyan);
+  }
+}
+
+/* Mobile Devices (< 768px) */
 @media (max-width: 768px) {
   .container {
     padding: 0 16px;
-  }
-  .header-nav {
-    height: 66px;
   }
   .brand-logo-icon {
     width: 36px;
@@ -1501,59 +1606,13 @@ textarea.form-control {
   .brand-logo-sub {
     font-size: 0.65rem;
   }
-  .nav-menu {
-    position: fixed;
-    top: 66px;
-    left: 0;
-    width: 100%;
-    background: #0c101c;
-    flex-direction: column;
-    padding: 20px 16px;
-    gap: 10px;
-    border-bottom: 1px solid var(--border-glass);
-    box-shadow: 0 16px 36px rgba(0, 0, 0, 0.7);
-    display: none;
-    max-height: calc(100vh - 66px);
-    overflow-y: auto;
-    z-index: 999;
-  }
-  .nav-menu.open {
-    display: flex;
-  }
-  .nav-link {
-    display: flex;
-    width: 100%;
-    padding: 12px 16px;
-    font-size: 1.05rem;
-    border-radius: var(--radius-sm);
-    text-align: center;
-    justify-content: center;
-  }
-  .nav-link:hover, .nav-link.active {
-    background: rgba(0, 240, 255, 0.12);
-  }
-  .nav-link.active::after {
-    display: none;
-  }
-  .mobile-menu-toggle {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    min-width: 40px;
-    min-height: 40px;
-    background: rgba(255, 255, 255, 0.04);
-    border: 1px solid var(--border-glass);
-    border-radius: var(--radius-sm);
-    color: var(--text-primary);
-    font-size: 1.2rem;
-    cursor: pointer;
-  }
   .hero-section {
     padding-top: calc(66px + 20px);
     padding-bottom: 36px;
   }
   .hero-title {
-    font-size: 1.85rem;
+    font-size: clamp(1.75rem, 5vw, 2.25rem);
+    letter-spacing: -0.02em;
   }
   .hero-lead {
     font-size: 0.94rem;
@@ -1565,6 +1624,7 @@ textarea.form-control {
   }
   .hero-cta-group .btn {
     width: 100%;
+    min-height: 46px;
   }
   .hero-stats-row {
     grid-template-columns: 1fr;
@@ -1585,14 +1645,31 @@ textarea.form-control {
     align-items: flex-start;
     gap: 12px;
   }
+
+  /* Prevent iOS automatic zoom by ensuring >= 16px font-size */
+  input, select, textarea, .form-control {
+    font-size: 16px !important;
+    min-height: 44px;
+  }
+  textarea.form-control {
+    min-height: 96px;
+  }
   .form-row-grid {
     grid-template-columns: 1fr;
+    gap: 12px;
   }
+
   .calculator-wrapper {
     padding: 18px 14px;
   }
   .calc-options-grid {
     grid-template-columns: 1fr;
+  }
+  .calc-option-btn {
+    min-height: 42px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
   }
   .calc-result-panel {
     padding: 18px 14px;
@@ -1620,6 +1697,11 @@ textarea.form-control {
   .d-none-mobile {
     display: none !important;
   }
+  .modal-content {
+    padding: 22px 16px;
+    margin: 8px;
+    border-radius: var(--radius-sm);
+  }
 }
 
 /* Small Smart Phones (< 480px) */
@@ -1627,21 +1709,61 @@ textarea.form-control {
   .container {
     padding: 0 14px;
   }
-  .glass-card {
-    padding: 18px 14px;
+  .header-nav {
+    height: 62px;
   }
-  .section {
-    padding: 44px 0;
+  .nav-menu {
+    top: 62px;
+    max-height: calc(100vh - 62px);
   }
-  .btn {
-    padding: 9px 14px;
-    font-size: 0.85rem;
+  .brand-logo-icon {
+    width: 34px;
+    height: 34px;
+    font-size: 1.15rem;
+  }
+  .brand-logo-title {
+    font-size: 1.3rem;
   }
   .brand-logo-sub {
     display: none;
   }
+  .nav-actions {
+    gap: 8px;
+  }
   .nav-actions .open-discovery-modal {
-    padding: 5px 10px;
+    padding: 6px 12px;
     font-size: 0.74rem;
   }
+  .glass-card {
+    padding: 18px 14px;
+  }
+  .section {
+    padding: 40px 0;
+  }
+  .btn {
+    padding: 10px 16px;
+    font-size: 0.85rem;
+  }
+}
+
+/* Extra Small Smart Phones (< 360px, e.g. iPhone SE 1st Gen, Galaxy Fold) */
+@media (max-width: 360px) {
+  .container {
+    padding: 0 10px;
+  }
+  .brand-logo-title {
+    font-size: 1.15rem;
+  }
+  .nav-actions .open-discovery-modal {
+    padding: 5px 8px;
+    font-size: 0.7rem;
+  }
+  .hero-title {
+    font-size: 1.6rem;
+  }
+}
+
+@keyframes spin {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
 }
