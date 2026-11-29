@@ -104,12 +104,31 @@
   }
   </script>
 
+    <!-- High-Performance DNS Preconnects & Resource Hints -->
+  <link rel="dns-prefetch" href="https://fonts.googleapis.com">
+  <link rel="dns-prefetch" href="https://fonts.gstatic.com">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link
-    href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Space+Grotesk:wght@500;600;700&display=swap"
-    rel="stylesheet">
+
+  <!-- Preload Critical Stylesheet -->
+  <link rel="preload" href="css/style.css" as="style">
   <link rel="stylesheet" href="css/style.css">
+
+  <!-- Asynchronous Non-Blocking Google Fonts (Eliminates Render-Blocking) -->
+  <link rel="preload" as="style"
+    href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@600;700&display=swap">
+  <link rel="stylesheet"
+    href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@600;700&display=swap"
+    media="print" onload="this.media='all'">
+  <noscript>
+    <link rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@600;700&display=swap">
+  </noscript>
+
+  <!-- Critical Inline CSS (Instant First Paint & Zero White Flash) -->
+  <style>
+    html, body { background-color: #070a11; color: #f1f5f9; }
+  </style>
 </head>
 
 <body>
@@ -205,7 +224,7 @@
                   <source srcset="assets/images/hero-tech.webp" type="image/webp">
                   <img src="assets/images/hero-tech.jpg"
                     alt="CASPRO Enterprise Cloud Architecture and Network Infrastructure" loading="eager" width="600"
-                    height="375">
+                    height="375" decoding="async">
                 </picture>
               </div>
 
@@ -297,7 +316,7 @@
               <source srcset="assets/images/cloud-ai.webp" type="image/webp">
               <img src="assets/images/cloud-ai.jpg" alt="CASPRO Engineering Center and Security Hub"
                 style="width: 100%; height: 280px; object-fit: cover; display: block;" loading="lazy" width="600"
-                height="280">
+                height="280" decoding="async">
             </picture>
           </div>
         </div>
@@ -749,7 +768,7 @@
     </div>
   </div>
 
-  <script src="js/main.js"></script>
+  <script src="js/main.js" defer></script>
 </body>
 
 </html>
