@@ -1,0 +1,22 @@
+<%- include('../partials/head') %>
+<%- include('../partials/header') %>
+
+  <main>
+    <section class="section" style="padding-top: calc(var(--header-height) + 64px); padding-bottom: 80px;">
+      <div class="container text-center" style="max-width: 680px; margin: 0 auto;">
+        <div class="badge-pill">404 &bull; Resource Not Found</div>
+        <h1 style="margin-bottom: 14px;">We Couldn't Find That <span class="text-gradient">Page</span></h1>
+        <p style="margin-bottom: 28px; color: var(--text-secondary);">
+          The URL you requested may have moved or been updated during our platform upgrade. Use the links below to explore our services, ROI calculator, or contact our team.
+        </p>
+        <div style="display: flex; justify-content: center; gap: 12px; flex-wrap: wrap;">
+          <a href="/" class="btn btn-primary btn-sm">Back to Home</a>
+          <a href="/services" class="btn btn-secondary btn-sm">Explore Services</a>
+          <a href="/contact" class="btn btn-secondary btn-sm">Contact Us</a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+<%- include('../partials/footer') %>
+<%- include('../partials/modal') %>

@@ -1,0 +1,60 @@
+<%- include('../partials/head') %>
+<%- include('../partials/header') %>
+
+  <main>
+    <section class="section" style="padding-top: calc(var(--header-height) + 32px); padding-bottom: 24px;">
+      <div class="container" style="max-width: 860px; margin: 0 auto;">
+        <div class="badge-pill">Legal Terms</div>
+        <h1 style="margin-bottom: 12px;">Terms of <span class="text-gradient">Service</span></h1>
+        <p style="font-size: 0.92rem; color: var(--text-muted);">
+          Effective Date: December 5, 2026 &bull; <%= company.legalName %> (<%= company.shortName %>)
+        </p>
+      </div>
+    </section>
+
+    <section class="section" style="padding-top: 0; padding-bottom: 60px;">
+      <div class="container" style="max-width: 860px; margin: 0 auto; display: flex; flex-direction: column; gap: 20px;">
+
+        <div class="glass-card" style="padding: 28px;">
+          <h2 style="font-size: 1.25rem; margin-bottom: 10px; color: var(--accent-cyan);">1. Acceptance of Terms</h2>
+          <p>
+            By accessing or using <strong>casprollc.com</strong>, operated by <%= company.legalName %> ("CASPRO"), you agree to comply with these Terms of Service and all applicable laws. If you do not agree with these terms, please discontinue use of this website.
+          </p>
+        </div>
+
+        <div class="glass-card" style="padding: 28px;">
+          <h2 style="font-size: 1.25rem; margin-bottom: 10px; color: var(--accent-cyan);">2. Informational Estimates &amp; Engagement Agreements</h2>
+          <p>
+            All cost projections, timeline estimates, squad compositions, and ROI calculations generated on this website—including outputs from our interactive ROI Calculator—are provided for general informational and planning purposes only and do not constitute a binding offer or fixed quote. Formal consulting services, deliverables, pricing, and Service Level Agreements (SLAs) are governed exclusively by a mutually executed Master Services Agreement (MSA) and Statement of Work (SOW).
+          </p>
+        </div>
+
+        <div class="glass-card" style="padding: 28px;">
+          <h2 style="font-size: 1.25rem; margin-bottom: 10px; color: var(--accent-cyan);">3. Intellectual Property</h2>
+          <p>
+            All website content, branding, copy, graphics, and code published on casprollc.com remain the intellectual property of <%= company.legalName %> unless otherwise noted. For client software engagements, intellectual property ownership of custom deliverables transfers to the client upon the terms defined in the applicable SOW.
+          </p>
+        </div>
+
+        <div class="glass-card" style="padding: 28px;">
+          <h2 style="font-size: 1.25rem; margin-bottom: 10px; color: var(--accent-cyan);">4. Limitation of Liability</h2>
+          <p>
+            This website and its tools are provided on an "as-is" and "as-available" basis without warranties of any kind. To the fullest extent permitted by law, <%= company.legalName %> shall not be liable for any indirect, incidental, consequential, or business-interruption damages arising out of your access to or use of this website.
+          </p>
+        </div>
+
+        <div class="glass-card" style="padding: 28px;">
+          <h2 style="font-size: 1.25rem; margin-bottom: 10px; color: var(--accent-cyan);">5. Governing Law &amp; Contact</h2>
+          <p>
+            These Terms are governed by the laws of the State of Texas, United States, without regard to conflict-of-law principles. For questions regarding these Terms, please contact
+            <a href="mailto:<%= company.email %>" style="color: var(--accent-cyan); text-decoration: none;"><%= company.email %></a>
+            or call <a href="<%= company.phoneHref %>" style="color: var(--text-primary); text-decoration: none;"><%= company.phoneDisplay %></a>.
+          </p>
+        </div>
+
+      </div>
+    </section>
+  </main>
+
+<%- include('../partials/footer') %>
+<%- include('../partials/modal') %>

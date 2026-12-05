@@ -1,0 +1,49 @@
+  <!-- DISCOVERY SESSION MODAL -->
+  <div class="modal-overlay" id="discoveryModal" aria-hidden="true">
+    <div class="modal-content" role="dialog" aria-modal="true" aria-labelledby="discoveryModalTitle">
+      <button class="modal-close-btn" id="closeDiscoveryModal" aria-label="Close Modal">&times;</button>
+      <div class="badge-pill" style="margin-bottom: 10px;">30-Minute Architecture Discovery</div>
+      <h3 id="discoveryModalTitle" style="font-size: 1.4rem; margin-bottom: 10px;">Schedule Your Enterprise Consultation</h3>
+      <p style="font-size: 0.88rem; margin-bottom: 18px;">
+        Meet with a senior CASPRO solutions architect to discuss technical roadmaps, SAP GRC audits, cloud migration, or
+        custom software specifications.
+      </p>
+
+      <form id="modalContactForm">
+        <input type="text" name="website" class="honeypot-field" tabindex="-1" autocomplete="off" aria-hidden="true">
+        <div class="form-group">
+          <label class="form-label" for="modalName">Full Name *</label>
+          <input type="text" id="modalName" name="name" class="form-control" placeholder="e.g. Sarah Jenkins" required>
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="modalEmail">Work Email *</label>
+          <input type="email" id="modalEmail" name="email" class="form-control" placeholder="sarah@company.com" required>
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="modalService">Primary Area of Interest</label>
+          <select id="modalService" name="service" class="form-control">
+            <option>Custom Software Development</option>
+            <option>SAP Security &amp; GRC Compliance</option>
+            <option>Cloud Migration &amp; DevOps</option>
+            <option>Enterprise AI &amp; Data Engineering</option>
+            <option>Technical SEO, AEO &amp; GEO</option>
+            <option>IT Strategy Consulting &amp; Modernization</option>
+            <option>Dedicated Engineering Squad</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="modalMessage">Brief Project Summary or Questions</label>
+          <textarea id="modalMessage" name="message" class="form-control" rows="3"
+            placeholder="Tell us about your current challenges, timeline, or objectives..."></textarea>
+        </div>
+        <button type="submit" class="btn btn-primary btn-sm" style="width: 100%; padding: 11px;">
+          Confirm Discovery Call Request
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <script src="/js/main.js" defer></script>
+</body>
+
+</html>

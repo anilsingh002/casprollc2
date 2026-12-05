@@ -1,10 +1,9 @@
 /**
- * CASPRO LLC - Interactive Enterprise Scripts
+ * CASPRO LLC - Node.js Client Interactive Scripts
  * Consulting and Services Pro LLC
  */
 
 document.addEventListener('DOMContentLoaded', () => {
-  initThemeToggle();
   initStickyHeader();
   initMobileNav();
   initAnimatedCounters();
@@ -17,33 +16,30 @@ document.addEventListener('DOMContentLoaded', () => {
 });
 
 /* -------------------------------------------------------------------------- */
-/* Theme Management (Dark Mode Enforced)                                      */
-/* -------------------------------------------------------------------------- */
-function initThemeToggle() {
-  document.documentElement.setAttribute('data-theme', 'dark');
-}
-
-/* -------------------------------------------------------------------------- */
-/* Sticky Navigation Bar on Scroll (Throttled for 60fps)                       */
+/* Sticky Navigation Bar on Scroll (Throttled for 60fps)                      */
 /* -------------------------------------------------------------------------- */
 function initStickyHeader() {
   const header = document.querySelector('.header-nav');
   if (!header) return;
 
   let ticking = false;
-  window.addEventListener('scroll', () => {
-    if (!ticking) {
-      window.requestAnimationFrame(() => {
-        if (window.scrollY > 30) {
-          header.classList.add('scrolled');
-        } else {
-          header.classList.remove('scrolled');
-        }
-        ticking = false;
-      });
-      ticking = true;
-    }
-  }, { passive: true });
+  window.addEventListener(
+    'scroll',
+    () => {
+      if (!ticking) {
+        window.requestAnimationFrame(() => {
+          if (window.scrollY > 30) {
+            header.classList.add('scrolled');
+          } else {
+            header.classList.remove('scrolled');
+          }
+          ticking = false;
+        });
+        ticking = true;
+      }
+    },
+    { passive: true }
+  );
 }
 
 /* -------------------------------------------------------------------------- */
@@ -71,18 +67,15 @@ function initMobileNav() {
 
     toggleBtn.addEventListener('click', (e) => {
       e.stopPropagation();
-      const isOpen = navMenu.classList.contains('open');
-      if (isOpen) {
+      if (navMenu.classList.contains('open')) {
         closeMenu();
       } else {
         openMenu();
       }
     });
 
-    document.querySelectorAll('.nav-link').forEach(link => {
-      link.addEventListener('click', () => {
-        closeMenu();
-      });
+    document.querySelectorAll('.nav-link').forEach((link) => {
+      link.addEventListener('click', closeMenu);
     });
 
     document.addEventListener('click', (e) => {
@@ -106,35 +99,37 @@ function initAnimatedCounters() {
   const counters = document.querySelectorAll('.counter-val');
   if (!counters.length) return;
 
-  const observer = new IntersectionObserver((entries, obs) => {
-    entries.forEach(entry => {
-      if (entry.isIntersecting) {
-        const counter = entry.target;
-        const target = parseFloat(counter.getAttribute('data-target'));
-        const suffix = counter.getAttribute('data-suffix') || '';
-        const prefix = counter.getAttribute('data-prefix') || '';
-        const decimals = parseInt(counter.getAttribute('data-decimals') || '0', 10);
-        let count = 0;
-        const speed = 2000 / target;
+  const observer = new IntersectionObserver(
+    (entries, obs) => {
+      entries.forEach((entry) => {
+        if (entry.isIntersecting) {
+          const counter = entry.target;
+          const target = parseFloat(counter.getAttribute('data-target'));
+          const suffix = counter.getAttribute('data-suffix') || '';
+          const prefix = counter.getAttribute('data-prefix') || '';
+          const decimals = parseInt(counter.getAttribute('data-decimals') || '0', 10);
+          let count = 0;
 
-        const updateCount = () => {
-          const increment = target / (2000 / 30);
-          count += increment;
-          if (count < target) {
-            counter.innerText = prefix + count.toFixed(decimals) + suffix;
-            requestAnimationFrame(updateCount);
-          } else {
-            counter.innerText = prefix + target.toFixed(decimals) + suffix;
-          }
-        };
+          const updateCount = () => {
+            const increment = target / (2000 / 30);
+            count += increment;
+            if (count < target) {
+              counter.innerText = prefix + count.toFixed(decimals) + suffix;
+              requestAnimationFrame(updateCount);
+            } else {
+              counter.innerText = prefix + target.toFixed(decimals) + suffix;
+            }
+          };
 
-        updateCount();
-        obs.unobserve(counter);
-      }
-    });
-  }, { threshold: 0.5 });
+          updateCount();
+          obs.unobserve(counter);
+        }
+      });
+    },
+    { threshold: 0.4 }
+  );
 
-  counters.forEach(counter => observer.observe(counter));
+  counters.forEach((counter) => observer.observe(counter));
 }
 
 /* -------------------------------------------------------------------------- */
@@ -146,14 +141,14 @@ function initServiceTabs() {
 
   if (!tabBtns.length) return;
 
-  tabBtns.forEach(btn => {
+  tabBtns.forEach((btn) => {
     btn.addEventListener('click', () => {
-      tabBtns.forEach(b => b.classList.remove('active'));
+      tabBtns.forEach((b) => b.classList.remove('active'));
       btn.classList.add('active');
 
       const filter = btn.getAttribute('data-filter');
 
-      serviceCards.forEach(card => {
+      serviceCards.forEach((card) => {
         const categories = card.getAttribute('data-category') || '';
         if (filter === 'all' || categories.includes(filter)) {
           card.style.display = 'flex';
@@ -196,18 +191,18 @@ function initProjectEstimator() {
   let selectedVelocityMultiplier = 1.0;
   let months = 3;
 
-  serviceBtns.forEach(btn => {
+  serviceBtns.forEach((btn) => {
     btn.addEventListener('click', () => {
-      serviceBtns.forEach(b => b.classList.remove('selected'));
+      serviceBtns.forEach((b) => b.classList.remove('selected'));
       btn.classList.add('selected');
       selectedServiceMultiplier = parseFloat(btn.getAttribute('data-multiplier') || '1.0');
       recalculate();
     });
   });
 
-  tierBtns.forEach(btn => {
+  tierBtns.forEach((btn) => {
     btn.addEventListener('click', () => {
-      tierBtns.forEach(b => b.classList.remove('selected'));
+      tierBtns.forEach((b) => b.classList.remove('selected'));
       btn.classList.add('selected');
       selectedTierMultiplier = parseFloat(btn.getAttribute('data-tier') || '1.0');
       recalculate();
@@ -215,9 +210,9 @@ function initProjectEstimator() {
   });
 
   if (velocityBtns.length) {
-    velocityBtns.forEach(btn => {
+    velocityBtns.forEach((btn) => {
       btn.addEventListener('click', () => {
-        velocityBtns.forEach(b => b.classList.remove('selected'));
+        velocityBtns.forEach((b) => b.classList.remove('selected'));
         btn.classList.add('selected');
         selectedVelocityMultiplier = parseFloat(btn.getAttribute('data-velocity') || '1.0');
         recalculate();
@@ -234,10 +229,19 @@ function initProjectEstimator() {
   function recalculate() {
     const rawWeeks = Math.round((months * 4.2 * selectedTierMultiplier) / selectedVelocityMultiplier);
     const baseWeeks = Math.max(3, rawWeeks);
-    const teamSize = Math.max(3, Math.round(3 * selectedTierMultiplier + (selectedServiceMultiplier > 1.3 ? 2 : 1) + (selectedVelocityMultiplier > 1.1 ? 2 : 0)));
-    const estimatedSavings = Math.round(38 + (selectedTierMultiplier * 6) + (months > 4 ? 6 : 2));
-    const estimatedCostRange = `$${Math.round(15 * months * selectedTierMultiplier * selectedServiceMultiplier)}k - $${Math.round(28 * months * selectedTierMultiplier * selectedServiceMultiplier)}k`;
-    const roiMultiplier = (2.4 + (selectedTierMultiplier * 0.4) + (months * 0.15)).toFixed(1);
+    const teamSize = Math.max(
+      3,
+      Math.round(
+        3 * selectedTierMultiplier +
+          (selectedServiceMultiplier > 1.3 ? 2 : 1) +
+          (selectedVelocityMultiplier > 1.1 ? 2 : 0)
+      )
+    );
+    const estimatedSavings = Math.round(38 + selectedTierMultiplier * 6 + (months > 4 ? 6 : 2));
+    const estimatedCostRange = `$${Math.round(
+      15 * months * selectedTierMultiplier * selectedServiceMultiplier
+    )}k - $${Math.round(28 * months * selectedTierMultiplier * selectedServiceMultiplier)}k`;
+    const roiMultiplier = (2.4 + selectedTierMultiplier * 0.4 + months * 0.15).toFixed(1);
 
     if (estTimeVal) estTimeVal.innerText = `${baseWeeks} Weeks (${months} mo)`;
     if (estTeamVal) estTeamVal.innerText = `${teamSize} Senior Engineers`;
@@ -271,7 +275,7 @@ function initModalHandling() {
     document.body.style.overflow = '';
   };
 
-  openBtns.forEach(btn => {
+  openBtns.forEach((btn) => {
     btn.addEventListener('click', (e) => {
       e.preventDefault();
       openModal();
@@ -286,35 +290,50 @@ function initModalHandling() {
   }
 
   modalOverlay.addEventListener('click', (e) => {
-    if (e.target === modalOverlay) {
-      closeModal();
-    }
+    if (e.target === modalOverlay) closeModal();
   });
 
   document.addEventListener('keydown', (e) => {
-    if (e.key === 'Escape' && modalOverlay.classList.contains('active')) {
-      closeModal();
-    }
+    if (e.key === 'Escape' && modalOverlay.classList.contains('active')) closeModal();
   });
 }
 
 /* -------------------------------------------------------------------------- */
-/* Contact & Newsletter Forms Submission                                      */
+/* Secure In-Page Form Submissions via Same-Origin Node.js API                */
 /* -------------------------------------------------------------------------- */
+async function postToBackend(payload) {
+  const response = await fetch('/api/contact', {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+      Accept: 'application/json',
+    },
+    body: JSON.stringify(payload),
+  });
+
+  const data = await response.json().catch(() => ({}));
+  if (!response.ok || data.success === false || data.success === 'false') {
+    throw new Error(data.error || 'send failed');
+  }
+  return data;
+}
+
 function initContactForms() {
   const contactForm = document.getElementById('contactForm');
   const modalForm = document.getElementById('modalContactForm');
   const newsletterForm = document.getElementById('newsletterForm');
 
+  const spinnerHtml =
+    '<span style="display:inline-flex; align-items:center; justify-content:center; gap:8px;"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="animation: spin 1s linear infinite;"><circle cx="12" cy="12" r="10" stroke-opacity="0.25"></circle><path d="M12 2a10 10 0 0 1 10 10"></path></svg>Transmitting securely...</span>';
+
   if (contactForm) {
     contactForm.addEventListener('submit', (e) => {
       e.preventDefault();
       const submitBtn = contactForm.querySelector('button[type="submit"]');
-      const originalText = submitBtn.innerText;
+      const originalText = submitBtn.innerHTML;
       submitBtn.disabled = true;
-      submitBtn.innerHTML = '<span style="display:inline-flex; align-items:center; justify-content:center; gap:8px;"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="animation: spin 1s linear infinite;"><circle cx="12" cy="12" r="10" stroke-opacity="0.25"></circle><path d="M12 2a10 10 0 0 1 10 10"></path></svg>Transmitting securely...</span>';
+      submitBtn.innerHTML = spinnerHtml;
 
-      // Extract values
       const firstName = contactForm.querySelector('[name="firstName"], #contactFirstName, input[type="text"]')?.value || '';
       const lastName = contactForm.querySelector('[name="lastName"], #contactLastName')?.value || '';
       const email = contactForm.querySelector('[name="email"], #contactEmail, input[type="email"]')?.value || '';
@@ -322,40 +341,31 @@ function initContactForms() {
       const company = contactForm.querySelector('[name="company"], #contactCompany')?.value || 'Not provided';
       const service = contactForm.querySelector('[name="service"], #contactService, select')?.value || 'General Inquiry';
       const message = contactForm.querySelector('[name="message"], #contactMessage, textarea')?.value || '';
+      const gotcha = contactForm.querySelector('[name="website"]')?.value || '';
 
-      const fullName = (firstName + ' ' + lastName).trim() || 'Prospective Client';
+      const fullName = `${firstName} ${lastName}`.trim() || 'Prospective Client';
 
-      // Background submission directly without opening external mail client
-      fetch('https://formsubmit.co/ajax/casprollc2022@gmail.com', {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          'Accept': 'application/json'
-        },
-        body: JSON.stringify({
-          _subject: `New Enterprise Inquiry: ${fullName} (${company})`,
-          name: fullName,
-          email: email,
-          phone: phone,
-          company: company,
-          service: service,
-          how_we_can_help: message,
-          target_sla: 'less than 24 hours'
+      postToBackend({
+        formType: 'contact',
+        name: fullName,
+        email,
+        phone,
+        company,
+        service,
+        message,
+        website: gotcha,
+      })
+        .then(() => {
+          contactForm.reset();
+          showToast('Thanks! We received your inquiry and will reply within 24 hours.', 'success');
         })
-      })
-      .then(res => res.json().then(data => ({ ok: res.ok, data })))
-      .then(({ ok, data }) => {
-        if (!ok || data.success === false || data.success === 'false') throw new Error('send failed');
-        contactForm.reset();
-        showToast('Thanks! We received your inquiry and will reply within 24 hours.', 'success');
-      })
-      .catch(() => {
-        showToast('Sorry, your message could not be sent. Please call (346) 645-3445 or email us directly.', 'error');
-      })
-      .finally(() => {
-        submitBtn.innerHTML = originalText;
-        submitBtn.disabled = false;
-      });
+        .catch(() => {
+          showToast('Sorry, your message could not be sent. Please call (346) 645-3445 or email us directly.', 'error');
+        })
+        .finally(() => {
+          submitBtn.innerHTML = originalText;
+          submitBtn.disabled = false;
+        });
     });
   }
 
@@ -363,50 +373,41 @@ function initContactForms() {
     modalForm.addEventListener('submit', (e) => {
       e.preventDefault();
       const submitBtn = modalForm.querySelector('button[type="submit"]');
-      const originalText = submitBtn.innerText;
+      const originalText = submitBtn.innerHTML;
       submitBtn.disabled = true;
-      submitBtn.innerHTML = '<span style="display:inline-flex; align-items:center; justify-content:center; gap:8px;"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="animation: spin 1s linear infinite;"><circle cx="12" cy="12" r="10" stroke-opacity="0.25"></circle><path d="M12 2a10 10 0 0 1 10 10"></path></svg>Transmitting securely...</span>';
+      submitBtn.innerHTML = spinnerHtml;
 
       const name = modalForm.querySelector('[name="name"], #modalName, input[type="text"]')?.value || 'Prospective Client';
       const email = modalForm.querySelector('[name="email"], #modalEmail, input[type="email"]')?.value || '';
       const service = modalForm.querySelector('[name="service"], #modalService, select')?.value || 'Discovery Consultation';
       const message = modalForm.querySelector('[name="message"], #modalMessage, textarea')?.value || '';
+      const gotcha = modalForm.querySelector('[name="website"]')?.value || '';
 
-      // Direct background transmission without opening mail clients
-      fetch('https://formsubmit.co/ajax/casprollc2022@gmail.com', {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          'Accept': 'application/json'
-        },
-        body: JSON.stringify({
-          _subject: `Discovery Call Request: ${name} (${service})`,
-          name: name,
-          email: email,
-          area_of_interest: service,
-          project_summary: message,
-          target_sla: 'less than 24 hours'
+      postToBackend({
+        formType: 'discovery',
+        name,
+        email,
+        service,
+        message,
+        website: gotcha,
+      })
+        .then(() => {
+          modalForm.reset();
+          const modal = document.getElementById('discoveryModal');
+          if (modal) {
+            modal.classList.remove('active');
+            modal.setAttribute('aria-hidden', 'true');
+            document.body.style.overflow = '';
+          }
+          showToast('Thanks! We received your inquiry and will reply within 24 hours.', 'success');
         })
-      })
-      .then(res => res.json().then(data => ({ ok: res.ok, data })))
-      .then(({ ok, data }) => {
-        if (!ok || data.success === false || data.success === 'false') throw new Error('send failed');
-        modalForm.reset();
-        const modal = document.getElementById('discoveryModal');
-        if (modal) {
-          modal.classList.remove('active');
-          modal.setAttribute('aria-hidden', 'true');
-          document.body.style.overflow = '';
-        }
-        showToast('Thanks! We received your inquiry and will reply within 24 hours.', 'success');
-      })
-      .catch(() => {
-        showToast('Sorry, your message could not be sent. Please call (346) 645-3445 or email us directly.', 'error');
-      })
-      .finally(() => {
-        submitBtn.innerHTML = originalText;
-        submitBtn.disabled = false;
-      });
+        .catch(() => {
+          showToast('Sorry, your message could not be sent. Please call (346) 645-3445 or email us directly.', 'error');
+        })
+        .finally(() => {
+          submitBtn.innerHTML = originalText;
+          submitBtn.disabled = false;
+        });
     });
   }
 
@@ -424,49 +425,36 @@ function initContactForms() {
         return;
       }
 
-      fetch('https://formsubmit.co/ajax/casprollc2022@gmail.com', {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          'Accept': 'application/json'
-        },
-        body: JSON.stringify({
-          _subject: `New Newsletter Subscription: ${emailVal}`,
-          email: emailVal,
-          subscription: 'Enterprise Tech Insights'
+      postToBackend({ formType: 'newsletter', email: emailVal })
+        .then(() => {
+          newsletterForm.reset();
+          showToast('Subscribed to CASPRO Enterprise Tech Insights.', 'success');
         })
-      })
-      .then(res => res.json().then(data => ({ ok: res.ok, data })))
-      .then(({ ok, data }) => {
-        if (!ok || data.success === false || data.success === 'false') throw new Error('send failed');
-        newsletterForm.reset();
-        showToast('Subscribed to CASPRO Enterprise Tech Insights.', 'success');
-      })
-      .catch(() => {
-        showToast('Sorry, your subscription could not be sent. Please call (346) 645-3445 or email us directly.', 'error');
-      })
-      .finally(() => {
-        if (submitBtn) {
-          submitBtn.innerHTML = originalText;
-          submitBtn.disabled = false;
-        }
-      });
+        .catch(() => {
+          showToast('Sorry, your subscription could not be sent. Please call (346) 645-3445 or email us directly.', 'error');
+        })
+        .finally(() => {
+          if (submitBtn) {
+            submitBtn.innerHTML = originalText;
+            submitBtn.disabled = false;
+          }
+        });
     });
   }
 }
 
 /* -------------------------------------------------------------------------- */
+/* FAQ Accordions                                                             */
+/* -------------------------------------------------------------------------- */
 function initFaqAccordions() {
   const faqItems = document.querySelectorAll('.faq-item');
-  faqItems.forEach(item => {
+  faqItems.forEach((item) => {
     const trigger = item.querySelector('.faq-question');
     if (!trigger) return;
     trigger.addEventListener('click', () => {
       const isOpen = item.classList.contains('active');
-      faqItems.forEach(other => other.classList.remove('active'));
-      if (!isOpen) {
-        item.classList.add('active');
-      }
+      faqItems.forEach((other) => other.classList.remove('active'));
+      if (!isOpen) item.classList.add('active');
     });
   });
 }
@@ -485,7 +473,7 @@ function showToast(message, type = 'info') {
   const toast = document.createElement('div');
   toast.className = `toast${type === 'error' ? ' toast-error' : ''}`;
 
-  let iconSvg = `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#00f0ff" stroke-width="2"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 14 14"></polyline></svg>`;
+  let iconSvg = `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#818cf8" stroke-width="2"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 14 14"></polyline></svg>`;
   if (type === 'success') {
     iconSvg = `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#10b981" stroke-width="2"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path><polyline points="22 4 12 14.01 9 11.01"></polyline></svg>`;
   } else if (type === 'error') {
@@ -500,7 +488,7 @@ function showToast(message, type = 'info') {
     toast.style.opacity = '0';
     toast.style.transform = 'translateX(100%)';
     setTimeout(() => toast.remove(), 400);
-  }, 4000);
+  }, 4200);
 }
 
 /* -------------------------------------------------------------------------- */
@@ -508,41 +496,32 @@ function showToast(message, type = 'info') {
 /* -------------------------------------------------------------------------- */
 function initMailtoInterceptors() {
   const mailtoLinks = document.querySelectorAll('a[href^="mailto:"]');
-  mailtoLinks.forEach(link => {
+  mailtoLinks.forEach((link) => {
     link.addEventListener('click', (e) => {
       e.preventDefault();
-      const email = 'casprollc2022@gmail.com';
+      const email = link.getAttribute('href').replace(/^mailto:/i, '').split('?')[0];
 
-      // Copy email to clipboard with fallback
       if (navigator.clipboard && navigator.clipboard.writeText) {
         navigator.clipboard.writeText(email).catch(() => {});
-      } else {
-        const temp = document.createElement('textarea');
-        temp.value = email;
-        document.body.appendChild(temp);
-        temp.select();
-        try { document.execCommand('copy'); } catch (err) {}
-        document.body.removeChild(temp);
       }
 
-      // Check if on contact page with visible #contactForm
       const pageContactForm = document.getElementById('contactForm');
       const discoveryModal = document.getElementById('discoveryModal');
 
       if (pageContactForm && window.location.pathname.includes('contact')) {
         pageContactForm.scrollIntoView({ behavior: 'smooth', block: 'center' });
-        const firstInput = pageContactForm.querySelector('input, textarea');
+        const firstInput = pageContactForm.querySelector('input:not(.honeypot-field), textarea');
         if (firstInput) firstInput.focus();
-        showToast('Email casprollc2022@gmail.com copied! Send your message directly using the form below.', 'info');
+        showToast(`Email ${email} copied! Send your message directly using the form below.`, 'info');
       } else if (discoveryModal) {
         discoveryModal.classList.add('active');
         discoveryModal.setAttribute('aria-hidden', 'false');
         document.body.style.overflow = 'hidden';
-        const modalFirstInput = discoveryModal.querySelector('input, textarea');
+        const modalFirstInput = discoveryModal.querySelector('input:not(.honeypot-field), textarea');
         if (modalFirstInput) modalFirstInput.focus();
-        showToast('Email casprollc2022@gmail.com copied! Send your message directly using the form below.', 'info');
+        showToast(`Email ${email} copied! Send your message directly using the form below.`, 'info');
       } else {
-        showToast('Email casprollc2022@gmail.com copied to clipboard!', 'info');
+        showToast(`Email ${email} copied to clipboard!`, 'info');
       }
     });
   });

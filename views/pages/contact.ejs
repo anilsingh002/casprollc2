@@ -1,0 +1,191 @@
+<%- include('../partials/head') %>
+<%- include('../partials/header') %>
+
+  <main>
+    <!-- HERO -->
+    <section class="section" style="padding-top: calc(var(--header-height) + 32px); padding-bottom: 24px;">
+      <div class="container text-center" style="max-width: 800px; margin: 0 auto;">
+        <div class="badge-pill">Let's Connect</div>
+        <h1 style="margin-bottom: 14px;">
+          Start Your <span class="text-gradient">Engineering Discovery</span>
+        </h1>
+        <p class="aeo-direct-answer" style="font-size: 1.04rem; color: var(--text-secondary);">
+          Tell us about your project goals or audit requirements. Our senior solutions architects respond in less than
+          24 hours with actionable technical guidance.
+        </p>
+      </div>
+    </section>
+
+    <!-- CONTACT FORM & DETAILS GRID -->
+    <section class="section" style="padding-top: 0; padding-bottom: 40px;">
+      <div class="container">
+        <div class="contact-layout-grid">
+
+          <!-- Contact Info Card -->
+          <div class="glass-card contact-info-card">
+            <h2 style="font-size: 1.45rem; margin-bottom: 12px;">Global IT &amp; Engineering Headquarters</h2>
+            <p style="font-size: 0.9rem; color: var(--text-secondary);">
+              Whether you need to augment your existing sprint team, execute a complete cloud migration, or audit your
+              SAP GRC security, CASPRO is ready to deliver.
+            </p>
+
+            <ul class="contact-info-list">
+              <li class="contact-info-item">
+                <div class="contact-icon-box">
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"></path>
+                    <polyline points="22,6 12,13 2,6"></polyline>
+                  </svg>
+                </div>
+                <div>
+                  <div class="contact-item-title">Official Inquiries &amp; RFP</div>
+                  <a href="mailto:<%= company.email %>" class="contact-item-val"><%= company.email %></a>
+                </div>
+              </li>
+
+              <li class="contact-info-item">
+                <div class="contact-icon-box">
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path
+                      d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z">
+                    </path>
+                  </svg>
+                </div>
+                <div>
+                  <div class="contact-item-title">Direct Telephone</div>
+                  <a href="<%= company.phoneHref %>" class="contact-item-val"><%= company.phoneDisplay %></a>
+                </div>
+              </li>
+
+              <li class="contact-info-item">
+                <div class="contact-icon-box">
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path>
+                    <circle cx="12" cy="10" r="3"></circle>
+                  </svg>
+                </div>
+                <div>
+                  <div class="contact-item-title">US Corporate Office</div>
+                  <span class="contact-item-val"><%= company.location %></span>
+                </div>
+              </li>
+
+              <li class="contact-info-item">
+                <div class="contact-icon-box">
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <circle cx="12" cy="12" r="10"></circle>
+                    <polyline points="12 6 12 12 14 14"></polyline>
+                  </svg>
+                </div>
+                <div>
+                  <div class="contact-item-title">Guaranteed Response SLA</div>
+                  <span class="contact-item-val"><%= company.sla %> for Enterprise Inquiries</span>
+                </div>
+              </li>
+            </ul>
+
+            <div
+              style="margin-top: 24px; padding: 16px; background: rgba(99, 102, 241, 0.08); border: 1px solid var(--border-glass-hover); border-radius: var(--radius-sm);">
+              <div style="display: flex; align-items: center; gap: 8px; margin-bottom: 6px;">
+                <span class="pulse-dot"></span>
+                <span style="font-weight: 700; color: var(--accent-cyan); font-size: 0.88rem;">NDA &amp; Confidentiality Protected</span>
+              </div>
+              <p style="font-size: 0.82rem; color: var(--text-muted); margin: 0;">
+                All consultations and project specifications are strictly bound by standard non-disclosure agreements to
+                safeguard your intellectual property.
+              </p>
+            </div>
+          </div>
+
+          <!-- Enterprise Inquiry Form -->
+          <div class="glass-card" style="padding: 28px;">
+            <div class="badge-pill" style="margin-bottom: 12px;">Request Proposal / Discovery</div>
+            <h2 style="font-size: 1.45rem; margin-bottom: 18px;">Send Us Your Project Scope</h2>
+
+            <form id="contactForm">
+              <input type="text" name="website" class="honeypot-field" tabindex="-1" autocomplete="off" aria-hidden="true">
+              <div class="form-row-grid">
+                <div class="form-group">
+                  <label class="form-label" for="contactFirstName">First Name *</label>
+                  <input type="text" id="contactFirstName" name="firstName" class="form-control" placeholder="John" required>
+                </div>
+                <div class="form-group">
+                  <label class="form-label" for="contactLastName">Last Name *</label>
+                  <input type="text" id="contactLastName" name="lastName" class="form-control" placeholder="Doe" required>
+                </div>
+              </div>
+
+              <div class="form-row-grid">
+                <div class="form-group">
+                  <label class="form-label" for="contactEmail">Corporate Email *</label>
+                  <input type="email" id="contactEmail" name="email" class="form-control" placeholder="john@enterprise.com" required>
+                </div>
+                <div class="form-group">
+                  <label class="form-label" for="contactPhone">Phone Number</label>
+                  <input type="tel" id="contactPhone" name="phone" class="form-control" placeholder="+1 (555) 000-0000">
+                </div>
+              </div>
+
+              <div class="form-group">
+                <label class="form-label" for="contactCompany">Company / Organization *</label>
+                <input type="text" id="contactCompany" name="company" class="form-control" placeholder="e.g. Acme Health Technologies" required>
+              </div>
+
+              <div class="form-group">
+                <label class="form-label" for="contactService">Primary Service Practice</label>
+                <select id="contactService" name="service" class="form-control">
+                  <option>Custom Software Development &amp; SaaS</option>
+                  <option>SAP Security, GRC &amp; Access Governance</option>
+                  <option>Cloud Migration &amp; DevOps Engineering (AWS/Azure/GCP)</option>
+                  <option>Enterprise AI, Data Lakes &amp; Analytics</option>
+                  <option>Technical SEO, AEO &amp; GEO</option>
+                  <option>Cybersecurity &amp; Zero-Trust Audit</option>
+                  <option>IT Strategy &amp; Digital Transformation</option>
+                  <option>E-Commerce &amp; Headless Architecture</option>
+                  <option>Dedicated Agile Engineering Squads</option>
+                </select>
+              </div>
+
+              <div class="form-group">
+                <label class="form-label" for="contactMessage">How Can We Help You *</label>
+                <textarea id="contactMessage" name="message" class="form-control" rows="3"
+                  placeholder="Please describe your requirements, key pain points, expected timelines, and any other challenges or concerns that need to be addressed."
+                  required></textarea>
+              </div>
+
+              <button type="submit" class="btn btn-primary btn-sm" style="width: 100%; padding: 11px; margin-top: 6px;">
+                Submit Project Details &amp; Request Call
+              </button>
+            </form>
+          </div>
+
+        </div>
+      </div>
+    </section>
+
+    <!-- FAQ SECTION -->
+    <section class="section section-alt" style="padding: 48px 0;">
+      <div class="container" style="max-width: 850px;">
+        <div class="section-header" style="margin-bottom: 28px;">
+          <div class="badge-pill">Frequently Asked Questions</div>
+          <h2 class="section-title">Enterprise Partnership <span class="text-gradient">FAQs</span></h2>
+        </div>
+
+        <div style="display: flex; flex-direction: column; gap: 10px;">
+          <% meta.aeoFaqs.forEach((faq) => { %>
+          <div class="glass-card faq-item" style="padding: 18px 22px; cursor: pointer;">
+            <div class="faq-question"
+              style="display: flex; justify-content: space-between; align-items: center; font-weight: 700; font-size: 0.98rem; color: var(--text-primary);">
+              <span><%= faq.q %></span>
+              <span style="color: var(--accent-cyan); font-size: 1.2rem;">+</span>
+            </div>
+            <div class="faq-answer"><%= faq.a %></div>
+          </div>
+          <% }); %>
+        </div>
+      </div>
+    </section>
+  </main>
+
+<%- include('../partials/footer') %>
+<%- include('../partials/modal') %>

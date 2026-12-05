@@ -1,0 +1,298 @@
+<%- include('../partials/head') %>
+<%- include('../partials/header') %>
+
+  <main>
+    <!-- PAGE HERO -->
+    <section class="section" style="padding-top: calc(var(--header-height) + 32px); padding-bottom: 24px;">
+      <div class="container text-center" style="max-width: 820px; margin: 0 auto;">
+        <div class="badge-pill">Real-Time Value &amp; Scope Modeling</div>
+        <h1 style="margin-bottom: 14px;">
+          Interactive Project Scope &amp; <span class="text-gradient">ROI Calculator</span>
+        </h1>
+        <p class="aeo-direct-answer" style="font-size: 1.04rem; color: var(--text-secondary); margin-bottom: 20px;">
+          Configure your enterprise technical requirements to instantly forecast delivery timelines, squad compositions,
+          monthly investment ranges, and ~42% average cost savings vs. US domestic in-house hiring.
+        </p>
+      </div>
+    </section>
+
+    <!-- CALCULATOR INTERFACE -->
+    <section class="section calculator-section" id="calculator" style="padding-top: 24px; padding-bottom: 60px;">
+      <div class="container">
+        <div class="calculator-wrapper">
+
+          <!-- Inputs Panel -->
+          <div class="calc-inputs-panel">
+            <div class="calc-group">
+              <label class="calc-label">1. Primary Engineering Scope</label>
+              <div class="calc-options-grid">
+                <button type="button" class="calc-option-btn calc-service-btn selected" data-multiplier="1.2">Custom Software / SaaS</button>
+                <button type="button" class="calc-option-btn calc-service-btn" data-multiplier="1.4">SAP GRC &amp; Security</button>
+                <button type="button" class="calc-option-btn calc-service-btn" data-multiplier="1.1">Cloud / DevOps Migration</button>
+                <button type="button" class="calc-option-btn calc-service-btn" data-multiplier="1.3">Enterprise AI &amp; Data</button>
+                <button type="button" class="calc-option-btn calc-service-btn" data-multiplier="1.0">Technical SEO &amp; Growth</button>
+              </div>
+            </div>
+
+            <div class="calc-group">
+              <label class="calc-label">2. Architectural Tier &amp; Regulatory Compliance</label>
+              <div class="calc-options-grid">
+                <button type="button" class="calc-option-btn calc-tier-btn selected" data-tier="1.0">Standard Enterprise</button>
+                <button type="button" class="calc-option-btn calc-tier-btn" data-tier="1.35">High Security (Zero-Trust/GRC)</button>
+                <button type="button" class="calc-option-btn calc-tier-btn" data-tier="1.7">Global Scale / Multi-Region</button>
+              </div>
+            </div>
+
+            <div class="calc-group">
+              <label class="calc-label">3. Sprint Cadence &amp; Delivery Pace</label>
+              <div class="calc-options-grid">
+                <button type="button" class="calc-option-btn calc-velocity-btn selected" data-velocity="1.0">Standard Agile Sprint (Bi-Weekly)</button>
+                <button type="button" class="calc-option-btn calc-velocity-btn" data-velocity="1.4">Accelerated 24/7 Dual-Track</button>
+              </div>
+            </div>
+
+            <div class="calc-group">
+              <div style="display: flex; justify-content: space-between; margin-bottom: 6px;">
+                <label class="calc-label" for="calcDurationSlider" style="margin-bottom: 0;">4. Target Engagement Duration</label>
+                <span id="calcDurationVal" style="color: var(--accent-cyan); font-weight: 700; font-size: 0.88rem;">3 Months</span>
+              </div>
+              <input type="range" id="calcDurationSlider" class="calc-slider" min="1" max="12" value="3"
+                aria-label="Target Engagement Duration in Months">
+            </div>
+          </div>
+
+          <!-- Results Panel -->
+          <div class="calc-result-panel">
+            <div>
+              <div class="badge-pill" style="margin-bottom: 8px;">Estimated Scope Forecast</div>
+              <h3 style="font-size: 1.25rem; margin-bottom: 14px;">Real-Time Engineering Output</h3>
+
+              <div class="calc-metric-row">
+                <span class="calc-metric-title">Estimated Delivery:</span>
+                <span class="calc-metric-value" id="estTimeVal">12 Weeks (3 mo)</span>
+              </div>
+
+              <div class="calc-metric-row">
+                <span class="calc-metric-title">Dedicated Squad Size:</span>
+                <span class="calc-metric-value" id="estTeamVal">4 Senior Engineers</span>
+              </div>
+
+              <div class="calc-metric-row">
+                <span class="calc-metric-title">Cost Advantage vs US In-House:</span>
+                <span class="calc-metric-value text-emerald" id="estSavingsVal">~42% vs In-House</span>
+              </div>
+
+              <div class="calc-metric-row">
+                <span class="calc-metric-title">Estimated Monthly Range:</span>
+                <span class="calc-metric-value text-cyan" id="estCostVal">$18k - $33k</span>
+              </div>
+
+              <div class="calc-metric-row">
+                <span class="calc-metric-title">Projected Annual ROI:</span>
+                <span class="calc-metric-value" id="estRoiVal" style="color: var(--accent-amber);">3.2x Estimated ROI</span>
+              </div>
+            </div>
+
+            <div style="margin-top: 20px;">
+              <button class="btn btn-primary btn-sm open-discovery-modal"
+                style="width: 100%; padding: 12px; font-size: 0.9rem;">
+                Lock In Scope &amp; Book Discovery Call
+              </button>
+              <div style="text-align: center; margin-top: 8px; font-size: 0.78rem; color: var(--text-muted);">
+                🔒 Strictly confidential. NDA signed prior to code review.
+              </div>
+            </div>
+          </div>
+
+        </div>
+      </div>
+    </section>
+
+    <!-- IN-HOUSE VS CASPRO COMPARISON -->
+    <section class="section">
+      <div class="container">
+        <div class="section-header">
+          <div class="badge-pill">Cost &amp; Velocity Economics</div>
+          <h2 class="section-title">In-House Hiring vs. <span class="text-gradient">CASPRO Dedicated Squads</span></h2>
+          <p class="section-subtitle">
+            See the true total cost of ownership (TCO) breakdown comparing traditional domestic hiring with CASPRO's
+            managed engineering model.
+          </p>
+        </div>
+
+        <div class="roi-compare-grid">
+          <div class="roi-compare-card in-house">
+            <div style="display: flex; align-items: center; gap: 8px; margin-bottom: 12px;">
+              <span style="font-size: 1.3rem;">🏢</span>
+              <h3 style="font-size: 1.25rem; color: #f87171;">Traditional US In-House Hiring</h3>
+            </div>
+            <p style="font-size: 0.86rem; color: var(--text-secondary); margin-bottom: 16px;">
+              Direct employment carries heavy recruitment delays, inflated fixed overhead, and significant management
+              burden.
+            </p>
+
+            <div class="compare-row">
+              <span class="compare-label">Time to Onboard:</span>
+              <span class="compare-value" style="color: #f87171; font-weight: 600;">60 - 90 Days (Interviews, Notices)</span>
+            </div>
+            <div class="compare-row">
+              <span class="compare-label">Recruiting Fees:</span>
+              <span class="compare-value">$15,000 - $30,000 per head (Agencies)</span>
+            </div>
+            <div class="compare-row">
+              <span class="compare-label">Overhead &amp; Benefits:</span>
+              <span class="compare-value">+35% to 45% (Health, 401k, Payroll Tax)</span>
+            </div>
+            <div class="compare-row">
+              <span class="compare-label">Tooling &amp; Infrastructure:</span>
+              <span class="compare-value">Separate client cost ($500+/dev/month)</span>
+            </div>
+            <div class="compare-row">
+              <span class="compare-label">Staffing Elasticity:</span>
+              <span class="compare-value">Rigid, difficult severance &amp; termination</span>
+            </div>
+            <div class="compare-row">
+              <span class="compare-label">Senior Architect Oversight:</span>
+              <span class="compare-value">Additional $220k+ annual salary</span>
+            </div>
+          </div>
+
+          <div class="roi-compare-card caspro">
+            <div style="display: flex; align-items: center; gap: 8px; margin-bottom: 12px;">
+              <span style="font-size: 1.3rem;">⚡</span>
+              <h3 style="font-size: 1.25rem; color: var(--accent-cyan);">CASPRO Dedicated Engineering Squad</h3>
+            </div>
+            <p style="font-size: 0.86rem; color: var(--text-secondary); margin-bottom: 16px;">
+              Agile senior squads embedded directly into your sprints with US architect leadership and 24/7 velocity.
+            </p>
+
+            <div class="compare-row">
+              <span class="compare-label">Time to Onboard:</span>
+              <span class="compare-value text-emerald" style="font-weight: 700;">5 - 10 Business Days</span>
+            </div>
+            <div class="compare-row">
+              <span class="compare-label">Recruiting Fees:</span>
+              <span class="compare-value text-emerald" style="font-weight: 700;">$0 (Pre-vetted senior talent)</span>
+            </div>
+            <div class="compare-row">
+              <span class="compare-label">Overhead &amp; Benefits:</span>
+              <span class="compare-value text-emerald" style="font-weight: 700;">$0 (Included in transparent monthly rate)</span>
+            </div>
+            <div class="compare-row">
+              <span class="compare-label">Tooling &amp; Infrastructure:</span>
+              <span class="compare-value text-emerald" style="font-weight: 700;">Enterprise CI/CD &amp; tooling included</span>
+            </div>
+            <div class="compare-row">
+              <span class="compare-label">Staffing Elasticity:</span>
+              <span class="compare-value text-emerald" style="font-weight: 700;">Elastic scale-up / scale-down (2-wk notice)</span>
+            </div>
+            <div class="compare-row">
+              <span class="compare-label">Senior Architect Oversight:</span>
+              <span class="compare-value text-emerald" style="font-weight: 700;">US Solutions Architect included</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- FLEXIBLE ENGAGEMENT MODELS -->
+    <section class="section section-alt">
+      <div class="container">
+        <div class="section-header">
+          <div class="badge-pill">Commercial Models</div>
+          <h2 class="section-title">Transparent &amp; Predictable <span class="text-gradient">Engagement Models</span></h2>
+          <p class="section-subtitle">
+            Choose the collaboration model that best matches your sprint cycle, risk profile, and budget governance.
+          </p>
+        </div>
+
+        <div class="services-grid">
+          <div class="glass-card" style="padding: 24px;">
+            <div class="badge-pill">Most Popular</div>
+            <h3 style="margin-bottom: 8px; font-size: 1.2rem;">01. Dedicated Agile Squads</h3>
+            <p style="font-size: 0.88rem; margin-bottom: 12px;">
+              Autonomous full-stack engineering teams (Developers, Architect, QA, DevOps) dedicated exclusively to your
+              backlog and sprints.
+            </p>
+            <ul class="service-features-list">
+              <li><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"></polyline></svg> Fixed monthly sprint billing</li>
+              <li><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"></polyline></svg> Direct integration into your Jira / Slack</li>
+              <li><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"></polyline></svg> Complete flexibility to re-prioritize</li>
+            </ul>
+          </div>
+
+          <div class="glass-card" style="padding: 24px;">
+            <div class="badge-pill">Milestone Based</div>
+            <h3 style="margin-bottom: 8px; font-size: 1.2rem;">02. Fixed-Scope Milestones</h3>
+            <p style="font-size: 0.88rem; margin-bottom: 12px;">
+              Ideal for well-defined projects like SAP GRC audits, discrete cloud migrations, or MVP web/mobile platform
+              builds.
+            </p>
+            <ul class="service-features-list">
+              <li><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"></polyline></svg> Guaranteed deliverables &amp; deadlines</li>
+              <li><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"></polyline></svg> Pre-agreed total project budget</li>
+              <li><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"></polyline></svg> Rigorous milestone sign-off process</li>
+            </ul>
+          </div>
+
+          <div class="glass-card" style="padding: 24px;">
+            <div class="badge-pill">Strategic Advisory</div>
+            <h3 style="margin-bottom: 8px; font-size: 1.2rem;">03. Fractional CTO &amp; Advisory</h3>
+            <p style="font-size: 0.88rem; margin-bottom: 12px;">
+              Senior solution architects providing architectural audits, technical debt mitigation, and executive
+              governance on a retained basis.
+            </p>
+            <ul class="service-features-list">
+              <li><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"></polyline></svg> Executive CIO / CTO guidance</li>
+              <li><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"></polyline></svg> Zero-Trust &amp; enterprise audit readiness</li>
+              <li><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"></polyline></svg> Vendor contract &amp; cloud bill audits</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- CALCULATOR FAQS -->
+    <section class="section">
+      <div class="container" style="max-width: 850px;">
+        <div class="section-header">
+          <div class="badge-pill">Scoping Details</div>
+          <h2 class="section-title">Estimation &amp; Pricing <span class="text-gradient">FAQs</span></h2>
+        </div>
+
+        <div style="display: flex; flex-direction: column; gap: 10px;">
+          <% meta.aeoFaqs.forEach((faq) => { %>
+          <div class="glass-card faq-item" style="padding: 18px 22px; cursor: pointer;">
+            <div class="faq-question" style="display: flex; justify-content: space-between; align-items: center; font-weight: 700; font-size: 0.98rem;">
+              <span><%= faq.q %></span>
+              <span style="color: var(--accent-cyan); font-size: 1.2rem;">+</span>
+            </div>
+            <div class="faq-answer"><%= faq.a %></div>
+          </div>
+          <% }); %>
+        </div>
+      </div>
+    </section>
+
+    <!-- CALL TO ACTION BANNER -->
+    <section class="section cta-banner-section" style="padding-top: 10px;">
+      <div class="container">
+        <div class="cta-banner-box">
+          <h2 style="font-size: 1.8rem; margin-bottom: 12px;">
+            Ready to Formalize Your <span class="text-gradient">Project Scope</span>?
+          </h2>
+          <p style="max-width: 580px; margin: 0 auto 22px auto; color: var(--text-secondary); font-size: 0.95rem;">
+            Speak directly with a senior CASPRO solutions architect to review your technical specs and receive a
+            detailed proposal within 24 hours.
+          </p>
+          <div style="display: flex; justify-content: center; gap: 12px; flex-wrap: wrap;">
+            <button class="btn btn-primary btn-sm open-discovery-modal">Book 30-Min Discovery Session</button>
+            <a href="/contact" class="btn btn-secondary btn-sm">Submit RFP / Contact Us</a>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+<%- include('../partials/footer') %>
+<%- include('../partials/modal') %>

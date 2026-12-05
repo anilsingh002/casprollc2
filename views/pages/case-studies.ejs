@@ -1,0 +1,140 @@
+<%- include('../partials/head') %>
+<%- include('../partials/header') %>
+
+  <main>
+    <!-- HERO -->
+    <section class="section" style="padding-top: calc(var(--header-height) + 32px); padding-bottom: 30px;">
+      <div class="container text-center" style="max-width: 780px; margin: 0 auto;">
+        <div class="badge-pill">Proven Track Record</div>
+        <h1 style="margin-bottom: 14px;">
+          Enterprise Engineering <span class="text-gradient">Case Studies</span>
+        </h1>
+        <p class="aeo-direct-answer" style="font-size: 1.04rem; color: var(--text-secondary);">
+          Explore how CASPRO solves high-stakes technical bottlenecks, remediates SAP GRC Segregation of Duties conflicts,
+          and modernizes high-throughput cloud workloads with 99.99% production reliability.
+        </p>
+      </div>
+    </section>
+
+    <!-- CASE STUDIES LIST -->
+    <section class="section" style="padding-top: 0; padding-bottom: 40px;">
+      <div class="container">
+
+        <!-- Case Study 1 -->
+        <article class="glass-card" style="margin-bottom: 24px; padding: 28px;">
+          <div class="case-detail-grid">
+            <div>
+              <div class="badge-pill" style="margin-bottom: 10px;">Enterprise SAP &amp; Security</div>
+              <h2 style="font-size: 1.45rem; margin-bottom: 12px;">Global Logistics Enterprise: SAP GRC Access Control
+                &amp; SoD Overhaul</h2>
+              <div class="case-metrics-badges" style="margin: 16px 0;">
+                <div class="metric-pill">
+                  <span class="metric-pill-val">1,400+</span>
+                  <span class="metric-pill-label">SoD Conflicts Cleared</span>
+                </div>
+                <div class="metric-pill">
+                  <span class="metric-pill-val">100%</span>
+                  <span class="metric-pill-label">SOX Audit Compliance</span>
+                </div>
+              </div>
+              <p style="font-size: 0.88rem; color: var(--text-secondary);">
+                <strong>Industry:</strong> Transportation &amp; Supply Chain<br>
+                <strong>Tech Stack:</strong> SAP GRC 12.0, SAP S/4HANA, Access Control (ARA/ARM/EAM), Fiori
+              </p>
+            </div>
+
+            <div>
+              <h3 style="font-size: 1.05rem; color: var(--accent-cyan); margin-bottom: 6px;">The Challenge</h3>
+              <p style="font-size: 0.9rem; margin-bottom: 12px;">
+                The client faced imminent SOX audit failure due to over 1,400 unmitigated Segregation of Duties (SoD)
+                conflicts across 18 regional operating subsidiaries following a legacy ERP merger.
+              </p>
+
+              <h3 style="font-size: 1.05rem; color: var(--accent-cyan); margin-bottom: 6px;">CASPRO Solution</h3>
+              <p style="font-size: 0.9rem; margin-bottom: 12px;">
+                CASPRO deployed a specialized SAP GRC squad that redesigned 350+ composite and single authorization
+                roles, implemented automated Access Risk Analysis (ARA) workflows, and instituted Emergency Access
+                Management (Firefighter ID) with real-time audit logging.
+              </p>
+
+              <h3 style="font-size: 1.05rem; color: var(--accent-emerald); margin-bottom: 6px;">The Results</h3>
+              <p style="font-size: 0.9rem;">
+                Eliminated 100% of critical audit deficiencies, decreased user provisioning turnaround from 5 business
+                days to under 4 hours, and established a scalable governance framework for their future S/4HANA rollout.
+              </p>
+            </div>
+          </div>
+        </article>
+
+        <!-- Case Study 2 -->
+        <article class="glass-card" style="margin-bottom: 24px; padding: 28px;">
+          <div class="case-detail-grid">
+            <div>
+              <div class="badge-pill" style="margin-bottom: 10px;">Cloud &amp; DevOps Modernization</div>
+              <h2 style="font-size: 1.45rem; margin-bottom: 12px;">FinTech Banking SaaS: High-Availability AWS
+                Kubernetes Migration</h2>
+              <div class="case-metrics-badges" style="margin: 16px 0;">
+                <div class="metric-pill">
+                  <span class="metric-pill-val">99.99%</span>
+                  <span class="metric-pill-label">Production SLA</span>
+                </div>
+                <div class="metric-pill">
+                  <span class="metric-pill-val">-48%</span>
+                  <span class="metric-pill-label">Cloud Infrastructure Bill</span>
+                </div>
+              </div>
+              <p style="font-size: 0.88rem; color: var(--text-secondary);">
+                <strong>Industry:</strong> Financial Services &amp; Payments<br>
+                <strong>Tech Stack:</strong> AWS EKS, Terraform, Go, Docker, Istio, Prometheus, GitHub Actions
+              </p>
+            </div>
+
+            <div>
+              <h3 style="font-size: 1.05rem; color: var(--accent-cyan); margin-bottom: 6px;">The Challenge</h3>
+              <p style="font-size: 0.9rem; margin-bottom: 12px;">
+                A high-volume payments provider suffered from brittle monolithic infrastructure that degraded during
+                transaction spikes, causing intermittent timeouts and inflating monthly AWS bills.
+              </p>
+
+              <h3 style="font-size: 1.05rem; color: var(--accent-cyan); margin-bottom: 6px;">CASPRO Solution</h3>
+              <p style="font-size: 0.9rem; margin-bottom: 12px;">
+                Engineered a containerized microservices topology on AWS Elastic Kubernetes Service (EKS) managed
+                entirely via Terraform Infrastructure-as-Code. Implemented automated horizontal pod autoscaling and
+                blue-green deployments.
+              </p>
+
+              <h3 style="font-size: 1.05rem; color: var(--accent-emerald); margin-bottom: 6px;">The Results</h3>
+              <p style="font-size: 0.9rem;">
+                API latency dropped from 380ms to 42ms. Zero outages during peak holiday transaction volume, and
+                optimized resource scheduling slashed cloud hosting expenses by 48%.
+              </p>
+            </div>
+          </div>
+        </article>
+
+      </div>
+    </section>
+
+    <!-- CALL TO ACTION -->
+    <section class="section cta-banner-section" style="padding-top: 10px;">
+      <div class="container">
+        <div class="cta-banner-box">
+          <h2 style="font-size: 1.8rem; margin-bottom: 12px;">
+            Let's Engineer Your Next <span class="text-gradient">Success Story</span>
+          </h2>
+          <p style="max-width: 580px; margin: 0 auto 22px auto; color: var(--text-secondary); font-size: 0.95rem;">
+            Schedule a confidential discovery meeting to analyze your technical bottlenecks and build a high-ROI
+            delivery plan.
+          </p>
+          <div style="display: flex; justify-content: center; gap: 12px; flex-wrap: wrap;">
+            <a href="/roi-calculator" class="btn btn-primary btn-sm">Calculate Project ROI</a>
+            <button class="btn btn-secondary btn-sm open-discovery-modal">Book Discovery Call</button>
+            <a href="/contact" class="btn btn-secondary btn-sm">Contact Us</a>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+<%- include('../partials/footer') %>
+<%- include('../partials/modal') %>

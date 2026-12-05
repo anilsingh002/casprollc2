@@ -1,0 +1,19 @@
+{
+  "name": "caspro-consulting-web",
+  "version": "2.0.0",
+  "description": "Consulting and Services Pro LLC (CASPRO) - Node.js Enterprise IT Consulting & Software Engineering Platform",
+  "main": "server.js",
+  "engines": {
+    "node": ">=20.0.0"
+  },
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node --watch server.js"
+  },
+  "dependencies": {
+    "compression": "^1.8.0",
+    "ejs": "^3.1.10",
+    "express": "^4.21.2",
+    "helmet": "^8.1.0"
+  }
+}

@@ -1,0 +1,72 @@
+<%- include('../partials/head') %>
+<%- include('../partials/header') %>
+
+  <main>
+    <section class="section" style="padding-top: calc(var(--header-height) + 32px); padding-bottom: 24px;">
+      <div class="container" style="max-width: 860px; margin: 0 auto;">
+        <div class="badge-pill">Legal &amp; Data Privacy</div>
+        <h1 style="margin-bottom: 12px;">Privacy <span class="text-gradient">Policy</span></h1>
+        <p style="font-size: 0.92rem; color: var(--text-muted);">
+          Effective Date: December 5, 2026 &bull; <%= company.legalName %> (<%= company.shortName %>)
+        </p>
+      </div>
+    </section>
+
+    <section class="section" style="padding-top: 0; padding-bottom: 60px;">
+      <div class="container" style="max-width: 860px; margin: 0 auto; display: flex; flex-direction: column; gap: 20px;">
+
+        <div class="glass-card" style="padding: 28px;">
+          <h2 style="font-size: 1.25rem; margin-bottom: 10px; color: var(--accent-cyan);">1. Information We Collect</h2>
+          <p style="margin-bottom: 10px;">
+            When you submit an inquiry or discovery call request on <strong>casprollc.com</strong>, our forms collect only the information you voluntarily provide:
+          </p>
+          <ul style="padding-left: 20px; color: var(--text-secondary); font-size: 0.94rem; line-height: 1.75;">
+            <li><strong>Name:</strong> First and last name or full name to address you properly.</li>
+            <li><strong>Email Address:</strong> Your corporate or contact email address to reply to your request.</li>
+            <li><strong>Phone Number:</strong> Optional telephone number if you prefer phone coordination.</li>
+            <li><strong>Company / Organization:</strong> Your business name to understand enterprise context.</li>
+            <li><strong>Message &amp; Practice Area:</strong> The service area selected and project overview or questions you share.</li>
+          </ul>
+        </div>
+
+        <div class="glass-card" style="padding: 28px;">
+          <h2 style="font-size: 1.25rem; margin-bottom: 10px; color: var(--accent-cyan);">2. Why We Collect This Information</h2>
+          <p>
+            We use the information you submit solely to evaluate your technical requirements, schedule discovery consultations, prepare project proposals or Statements of Work (SOWs), and respond to your inquiries within our standard 24-hour response window. We do <strong>not</strong> sell, rent, or trade your personal data to third parties for marketing.
+          </p>
+        </div>
+
+        <div class="glass-card" style="padding: 28px;">
+          <h2 style="font-size: 1.25rem; margin-bottom: 10px; color: var(--accent-cyan);">3. Form Processing via Node.js &amp; FormSubmit</h2>
+          <p>
+            Our website contact and discovery forms are validated and sanitized on our Node.js server and delivered over encrypted HTTPS via <strong>FormSubmit</strong> (<code>formsubmit.co</code>) directly to our business inbox. FormSubmit acts strictly as a form-delivery processor for message routing and spam prevention. We may also use privacy-respecting website analytics (Google Analytics 4) once enabled to measure aggregate site performance and traffic patterns.
+          </p>
+        </div>
+
+        <div class="glass-card" style="padding: 28px;">
+          <h2 style="font-size: 1.25rem; margin-bottom: 10px; color: var(--accent-cyan);">4. Data Retention</h2>
+          <p>
+            We retain inquiry and consultation records only for as long as needed to respond to your request, maintain ongoing business or client engagement communications, or comply with applicable legal, accounting, or tax obligations. Uncontracted prospective inquiry records are periodically reviewed and purged within 24 months of last contact.
+          </p>
+        </div>
+
+        <div class="glass-card" style="padding: 28px;">
+          <h2 style="font-size: 1.25rem; margin-bottom: 10px; color: var(--accent-cyan);">5. Your Rights &amp; How to Request Deletion</h2>
+          <p style="margin-bottom: 10px;">
+            You have the right to request access to, correction of, or complete deletion of any personal information you have submitted to <%= company.legalName %>.
+          </p>
+          <p>
+            To submit a data access or deletion request, email us at
+            <a href="mailto:<%= company.email %>" style="color: var(--accent-cyan); text-decoration: none;"><%= company.email %></a>
+            with the subject line <em>"Data Deletion Request"</em>, or call us directly at
+            <a href="<%= company.phoneHref %>" style="color: var(--text-primary); text-decoration: none;"><%= company.phoneDisplay %></a>.
+            We will verify and fulfill verified deletion requests promptly.
+          </p>
+        </div>
+
+      </div>
+    </section>
+  </main>
+
+<%- include('../partials/footer') %>
+<%- include('../partials/modal') %>

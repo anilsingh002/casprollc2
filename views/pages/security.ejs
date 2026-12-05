@@ -1,0 +1,47 @@
+<%- include('../partials/head') %>
+<%- include('../partials/header') %>
+
+  <main>
+    <section class="section" style="padding-top: calc(var(--header-height) + 32px); padding-bottom: 24px;">
+      <div class="container" style="max-width: 860px; margin: 0 auto;">
+        <div class="badge-pill">Trust &amp; Architecture</div>
+        <h1 style="margin-bottom: 12px;">Security <span class="text-gradient">Statement</span></h1>
+        <p style="font-size: 0.92rem; color: var(--text-muted);">
+          Last Updated: December 5, 2026 &bull; <%= company.legalName %> (<%= company.shortName %>)
+        </p>
+      </div>
+    </section>
+
+    <section class="section" style="padding-top: 0; padding-bottom: 60px;">
+      <div class="container" style="max-width: 860px; margin: 0 auto; display: flex; flex-direction: column; gap: 20px;">
+
+        <div class="glass-card" style="padding: 28px;">
+          <h2 style="font-size: 1.25rem; margin-bottom: 10px; color: var(--accent-cyan);">1. Transport &amp; Application Hardening</h2>
+          <p>
+            All traffic to <strong>casprollc.com</strong> is served strictly over encrypted HTTPS/TLS via our hardened Node.js and edge architecture. We enforce modern browser and API security policies including HTTP Strict Transport Security (HSTS), Content Security Policy (CSP), Permissions-Policy restrictions, Cross-Origin isolation headers, <code>X-Content-Type-Options: nosniff</code>, rate limiting, and server-side input sanitization.
+          </p>
+        </div>
+
+        <div class="glass-card" style="padding: 28px;">
+          <h2 style="font-size: 1.25rem; margin-bottom: 10px; color: var(--accent-cyan);">2. Engineering &amp; Confidentiality Practices</h2>
+          <p>
+            In our client engagements—spanning custom software, cloud infrastructure, and SAP Security &amp; GRC—CASPRO applies Zero-Trust least-privilege access principles, role-based access control (RBAC), Segregation of Duties (SoD) governance, and bilateral Non-Disclosure Agreements (NDAs) to protect client systems and intellectual property.
+          </p>
+        </div>
+
+        <div class="glass-card" style="padding: 28px;">
+          <h2 style="font-size: 1.25rem; margin-bottom: 10px; color: var(--accent-cyan);">3. Responsible Vulnerability Reporting</h2>
+          <p>
+            If you discover a potential security issue on our website or systems, please notify us responsibly by emailing
+            <a href="mailto:<%= company.email %>" style="color: var(--accent-cyan); text-decoration: none;"><%= company.email %></a>
+            or calling <a href="<%= company.phoneHref %>" style="color: var(--text-primary); text-decoration: none;"><%= company.phoneDisplay %></a>.
+            We investigate all verified reports promptly.
+          </p>
+        </div>
+
+      </div>
+    </section>
+  </main>
+
+<%- include('../partials/footer') %>
+<%- include('../partials/modal') %>

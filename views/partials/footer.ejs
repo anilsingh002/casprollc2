@@ -1,0 +1,72 @@
+  <!-- FOOTER -->
+  <footer class="site-footer">
+    <div class="container">
+      <div class="footer-grid">
+        <div class="footer-brand">
+          <a href="/" class="brand-logo" style="margin-bottom: 12px;">
+            <div class="brand-logo-icon">C</div>
+            <div class="brand-logo-text">
+              <span class="brand-logo-title"><%= company.shortName %></span>
+              <span class="brand-logo-sub"><%= company.tagline %></span>
+            </div>
+          </a>
+          <p>
+            <%= company.legalName %> is a premier enterprise IT consulting and digital engineering firm
+            delivering custom software, SAP GRC, cloud automation, and AI solutions worldwide.
+          </p>
+          <div style="margin-top: 14px; display: flex; gap: 8px; flex-wrap: wrap;">
+            <span class="tech-tag">Zero-Trust Architecture</span>
+            <span class="tech-tag">Enterprise Grade</span>
+          </div>
+        </div>
+
+        <div>
+          <h4 class="footer-heading">Services</h4>
+          <ul class="footer-links">
+            <li><a href="/services#it-strategy">IT Strategy Consulting</a></li>
+            <li><a href="/services#custom-software">Custom Software &amp; SaaS</a></li>
+            <li><a href="/services#sap-grc">SAP Security &amp; GRC</a></li>
+            <li><a href="/services#cloud-devops">Cloud &amp; DevOps Engineering</a></li>
+            <li><a href="/services#cybersecurity">Cybersecurity &amp; Zero Trust</a></li>
+            <li><a href="/services#data-ai">Data Analytics &amp; AI</a></li>
+            <li><a href="/services#ecommerce">E-Commerce Solutions</a></li>
+            <li><a href="/services#seo-growth">Technical SEO, AEO &amp; GEO</a></li>
+          </ul>
+        </div>
+
+        <div>
+          <h4 class="footer-heading">Navigation</h4>
+          <ul class="footer-links">
+            <li><a href="/">Home</a></li>
+            <li><a href="/about">About Us</a></li>
+            <li><a href="/#why-choose-us">Why Choose Us</a></li>
+            <li><a href="/services">Services</a></li>
+            <li><a href="/case-studies">Case Studies</a></li>
+            <li><a href="/roi-calculator">ROI Calculator</a></li>
+            <li><a href="/contact">Contact Us</a></li>
+          </ul>
+        </div>
+
+        <div>
+          <h4 class="footer-heading">Enterprise Support</h4>
+          <div style="font-size: 0.85rem; color: var(--text-secondary); line-height: 1.8;">
+            📧 Inquiries: <a href="mailto:<%= company.email %>" style="color: var(--accent-cyan); text-decoration: none;"><%= company.email %></a><br>
+            📞 Phone: <a href="<%= company.phoneHref %>" style="color: var(--text-primary); text-decoration: none;"><%= company.phoneDisplay %></a><br>
+            📍 Location: <%= company.location %><br>
+            ⏱️ Response SLA: <%= company.sla %>
+          </div>
+        </div>
+      </div>
+
+      <div class="footer-bottom">
+        <div class="footer-bottom-text">
+          &copy; 2026 <%= company.legalName %> (<%= company.shortName %>). All rights reserved.
+        </div>
+        <div class="footer-legal-links">
+          <a href="/privacy">Privacy Policy</a>
+          <a href="/terms">Terms of Service</a>
+          <a href="/security">Security Statement</a>
+        </div>
+      </div>
+    </div>
+  </footer>

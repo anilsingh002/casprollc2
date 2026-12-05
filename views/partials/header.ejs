@@ -1,0 +1,27 @@
+  <!-- HEADER & NAVIGATION -->
+  <header class="header-nav">
+    <div class="container nav-container">
+      <a href="/" class="brand-logo" id="brandLogo">
+        <div class="brand-logo-icon">C</div>
+        <div class="brand-logo-text">
+          <span class="brand-logo-title"><%= company.shortName %></span>
+          <span class="brand-logo-sub"><%= company.tagline %></span>
+        </div>
+      </a>
+
+      <nav aria-label="Main Navigation">
+        <ul class="nav-menu" id="navMenu">
+          <% navLinks.forEach((item) => { %>
+          <li>
+            <a href="<%= item.href %>" class="nav-link<%= meta.key === item.key ? ' active' : '' %>"><%= item.label %></a>
+          </li>
+          <% }); %>
+        </ul>
+      </nav>
+
+      <div class="nav-actions">
+        <button class="btn btn-primary btn-sm open-discovery-modal" id="navCtaBtn">Schedule Discovery</button>
+        <button class="mobile-menu-toggle" aria-label="Open Navigation Menu" aria-expanded="false">&#9776;</button>
+      </div>
+    </div>
+  </header>

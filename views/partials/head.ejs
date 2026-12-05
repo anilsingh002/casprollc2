@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title><%= meta.title %></title>
+  <meta name="description" content="<%= meta.description %>">
+  <% if (meta.keywords) { %>
+  <meta name="keywords" content="<%= meta.keywords %>">
+  <% } %>
+  <meta name="author" content="<%= company.legalName %>">
+  <meta name="robots" content="<%= meta.noindex ? 'noindex, follow' : 'index, follow, max-snippet:-1, max-image-preview:large, max-video-preview:-1' %>">
+  <link rel="canonical" href="<%= canonicalUrl %>">
+  <meta name="theme-color" content="#090d16">
+
+  <!-- Open Graph / Facebook -->
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="en_US">
+  <meta property="og:url" content="<%= canonicalUrl %>">
+  <meta property="og:site_name" content="<%= company.shortName %> LLC">
+  <meta property="og:title" content="<%= meta.title %>">
+  <meta property="og:description" content="<%= meta.description %>">
+  <meta property="og:image" content="<%= company.ogImageUrl %>">
+  <meta property="og:image:alt" content="CASPRO Enterprise Software Engineering and Cloud Architecture">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+
+  <!-- Twitter Card -->
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="<%= meta.title %>">
+  <meta name="twitter:description" content="<%= meta.description %>">
+  <meta name="twitter:image" content="<%= company.ogImageUrl %>">
+  <meta name="twitter:image:alt" content="CASPRO Enterprise Software Engineering and Cloud Architecture">
+
+  <!-- Geo / Local Entity Meta -->
+  <meta name="geo.region" content="US-TX">
+  <meta name="geo.placename" content="Houston">
+
+  <!-- Favicon & Web App Manifest -->
+  <link rel="icon" type="image/svg+xml" href="/assets/images/favicon.svg">
+  <link rel="alternate icon" href="/favicon.ico">
+  <link rel="apple-touch-icon" href="/assets/images/apple-touch-icon.png">
+  <link rel="manifest" href="/site.webmanifest">
+
+  <% if (meta.preloadHero) { %>
+  <!-- LCP Image Preload for Core Web Vitals -->
+  <link rel="preload" as="image" href="/assets/images/hero-tech.webp" type="image/webp" fetchpriority="high">
+  <% } %>
+
+  <!-- Schema.org JSON-LD Structured Data (SEO + AEO + GEO) -->
+  <script type="application/ld+json"><%- jsonLd %></script>
+
+  <!-- Preload Critical Self-Hosted Web Fonts -->
+  <link rel="preload" href="/assets/fonts/plus-jakarta-sans.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="/assets/fonts/space-grotesk.woff2" as="font" type="font/woff2" crossorigin>
+
+  <!-- Preload Critical Stylesheet -->
+  <link rel="preload" href="/css/style.css" as="style">
+  <link rel="stylesheet" href="/css/style.css">
+
+  <script src="/js/analytics.js" defer></script>
+
+  <!-- Critical Inline CSS (Instant First Paint & Zero White Flash) -->
+  <style>
+    html, body { background-color: #090d16; color: #f8fafc; }
+  </style>
+</head>
+
+<body>

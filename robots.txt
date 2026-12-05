@@ -1,8 +1,0 @@
-User-agent: *
-Allow: /
-
-# Canonical Host
-Host: https://www.casprollc.com
-
-# XML Sitemaps
-Sitemap: https://www.casprollc.com/sitemap.xml
