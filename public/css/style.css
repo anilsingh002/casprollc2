@@ -1525,6 +1525,42 @@ textarea.form-control {
   flex: 1;
 }
 
+/* Semantic AEO Comparison Table */
+.aeo-table-scroll {
+  width: 100%;
+  overflow-x: auto;
+}
+
+.aeo-compare-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.9rem;
+}
+
+.aeo-compare-table th,
+.aeo-compare-table td {
+  padding: 12px 14px;
+  text-align: left;
+  border-bottom: 1px solid #262626;
+}
+
+.aeo-compare-table thead th {
+  font-size: 0.78rem;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--accent-orange);
+  background: #0B0B0B;
+}
+
+.aeo-compare-table tbody th {
+  font-weight: 600;
+  color: var(--text-primary);
+}
+
+.aeo-compare-table tbody td {
+  color: var(--text-secondary);
+}
+
 /* ==========================================================================
    RESPONSIVE MEDIA QUERIES
    ========================================================================== */

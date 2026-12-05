@@ -4,14 +4,33 @@ const { company, BASE_URL } = require('../data/siteData');
 
 const router = express.Router();
 
+const ALLOWED_ORIGINS = new Set([
+  'https://www.casprollc.com',
+  'https://casprollc.com',
+]);
+
 const contactRateLimiter = createRateLimiter({
   windowMs: 15 * 60 * 1000,
   max: 12,
 });
 
+function isAllowedOrigin(origin) {
+  if (!origin) return true; // Same-origin or direct tool call without Origin header
+  if (ALLOWED_ORIGINS.has(origin)) return true;
+  if (/^https:\/\/[a-z0-9-]+-anil-68d8\.vercel\.app$/i.test(origin)) return true;
+  if (/^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/i.test(origin)) return true;
+  return false;
+}
+
+// Always prevent search engines from indexing API responses
+router.use((req, res, next) => {
+  res.set('X-Robots-Tag', 'noindex, nofollow');
+  res.set('Cache-Control', 'no-store');
+  next();
+});
+
 // Lightweight health check for uptime monitors & load balancers
 router.get('/health', (req, res) => {
-  res.set('Cache-Control', 'no-store');
   res.json({
     status: 'ok',
     service: 'caspro-node-web',
@@ -21,10 +40,35 @@ router.get('/health', (req, res) => {
 
 // Secure contact, discovery & newsletter submission endpoint
 router.post('/contact', contactRateLimiter, async (req, res) => {
-  res.set('Cache-Control', 'no-store');
-
   try {
-    const body = req.body || {};
+    // Enforce JSON content type and strict Origin / Sec-Fetch-Site CSRF defense
+    if (!req.is('application/json')) {
+      return res.status(415).json({
+        success: false,
+        error: 'Unsupported content type.',
+      });
+    }
+
+    const origin = req.get('origin');
+    const secFetchSite = req.get('sec-fetch-site');
+    if ((origin && !isAllowedOrigin(origin)) || secFetchSite === 'cross-site') {
+      return res.status(403).json({
+        success: false,
+        error: 'Cross-origin submission denied.',
+      });
+    }
+
+    const body = req.body;
+    if (!body || typeof body !== 'object' || Array.isArray(body)) {
+      return res.status(400).json({ success: false, error: 'Invalid request payload.' });
+    }
+
+    // Reject non-string primitive abuse (prototype/nested object payloads)
+    for (const key of ['formType', 'name', 'email', 'phone', 'company', 'service', 'message', 'website', '_gotcha']) {
+      if (body[key] !== undefined && typeof body[key] !== 'string') {
+        return res.status(400).json({ success: false, error: 'Invalid field format.' });
+      }
+    }
 
     // Honeypot trap for automated spam bots
     if (body._gotcha || body.website) {

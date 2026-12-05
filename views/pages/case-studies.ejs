@@ -115,8 +115,27 @@
       </div>
     </section>
 
+    <!-- AEO CASE STUDY HIGHLIGHTS -->
+    <section class="section section-alt">
+      <div class="container" style="max-width: 880px;">
+        <div class="section-header">
+          <div class="badge-pill">Verified Outcomes</div>
+          <h2 class="section-title">Case Study <span class="text-gradient">Key Takeaways</span></h2>
+        </div>
+
+        <div style="display: flex; flex-direction: column; gap: 12px;">
+          <% meta.aeoFaqs.forEach((faq) => { %>
+          <div class="aeo-answer-box">
+            <h3><%= faq.q %></h3>
+            <p><%= faq.a %></p>
+          </div>
+          <% }); %>
+        </div>
+      </div>
+    </section>
+
     <!-- CALL TO ACTION -->
-    <section class="section cta-banner-section" style="padding-top: 10px;">
+    <section class="section cta-banner-section">
       <div class="container">
         <div class="cta-banner-box">
           <h2 style="font-size: 1.8rem; margin-bottom: 12px;">

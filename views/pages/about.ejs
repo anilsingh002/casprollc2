@@ -295,8 +295,30 @@
       </div>
     </section>
 
+    <!-- HOUSTON GOVERNANCE & AEO FAQS -->
+    <section class="section section-alt" id="company-faq">
+      <div class="container" style="max-width: 880px;">
+        <div class="section-header">
+          <div class="badge-pill">Governance &amp; Accountability</div>
+          <h2 class="section-title">About CASPRO <span class="text-gradient">Quick Answers</span></h2>
+          <p class="section-subtitle">
+            Headquartered in <%= company.location %>, CASPRO combines US executive architectural oversight with round-the-clock engineering velocity.
+          </p>
+        </div>
+
+        <div style="display: flex; flex-direction: column; gap: 12px;">
+          <% meta.aeoFaqs.forEach((faq) => { %>
+          <div class="aeo-answer-box">
+            <h3><%= faq.q %></h3>
+            <p><%= faq.a %></p>
+          </div>
+          <% }); %>
+        </div>
+      </div>
+    </section>
+
     <!-- CTA BANNER -->
-    <section class="section cta-banner-section" style="padding-top: 10px;">
+    <section class="section cta-banner-section">
       <div class="container">
         <div class="cta-banner-box">
           <h2 style="font-size: clamp(1.6rem, 3vw, 2.3rem); margin-bottom: 14px;">

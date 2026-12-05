@@ -38,6 +38,7 @@ function renderPage(res, template, pageKey, statusCode = 200) {
 
   if (statusCode === 200) {
     res.set('Cache-Control', 'public, max-age=0, s-maxage=86400, stale-while-revalidate=604800');
+    res.set('Link', `<${BASE_URL}/llms.txt>; rel="alternate"; type="text/markdown"`);
   } else {
     res.set('Cache-Control', 'no-store');
   }
@@ -259,6 +260,20 @@ ${serviceLines}
   res.set('Content-Type', 'text/markdown; charset=utf-8');
   res.set('Cache-Control', 'public, max-age=3600, s-maxage=86400');
   res.send(md);
+});
+
+// RFC 9116 Security Contact File
+router.get('/.well-known/security.txt', (req, res) => {
+  const txt = `Contact: mailto:${company.email}
+Contact: tel:${company.phoneSchema}
+Expires: 2027-12-31T23:59:59.000Z
+Preferred-Languages: en
+Canonical: ${BASE_URL}/.well-known/security.txt
+Policy: ${BASE_URL}/security
+`;
+  res.set('Content-Type', 'text/plain; charset=utf-8');
+  res.set('Cache-Control', 'public, max-age=86400');
+  res.send(txt);
 });
 
 module.exports = router;

@@ -80,18 +80,20 @@ app.use((req, res, next) => {
   return next();
 });
 
-// High-speed static assets serving (used in standalone Node; Vercel Edge CDN serves /public natively too)
+// High-speed static assets serving (dotfiles denied for security)
 const publicDir = path.join(__dirname, '..', 'public');
 app.use(
   '/assets',
   express.static(path.join(publicDir, 'assets'), {
     maxAge: '365d',
     immutable: true,
+    dotfiles: 'deny',
   })
 );
 app.use(
   express.static(publicDir, {
     maxAge: '7d',
+    dotfiles: 'deny',
     setHeaders: (res, filePath) => {
       if (filePath.endsWith('.webmanifest') || filePath.endsWith('.ico')) {
         res.setHeader('Cache-Control', 'public, max-age=86400');
@@ -107,6 +109,7 @@ app.use('/', pageRoutes);
 // 404 Handler (SEO-friendly noindex)
 app.use((req, res) => {
   res.set('Cache-Control', 'no-store');
+  res.set('X-Robots-Tag', 'noindex, nofollow');
   res.status(404).render('pages/404', {
     BASE_URL,
     company,
@@ -133,6 +136,7 @@ app.use((err, req, res, next) => {
     });
   }
   res.set('Cache-Control', 'no-store');
+  res.set('X-Robots-Tag', 'noindex, nofollow');
   return res.status(500).render('pages/404', {
     BASE_URL,
     company,

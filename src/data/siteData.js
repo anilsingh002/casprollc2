@@ -74,13 +74,23 @@ const pagesMeta = {
     keywords:
       'CASPRO about us, why choose CASPRO, Houston IT consulting firm, dedicated engineering squads, SAP GRC consultants, agile delivery model',
     preloadHero: true,
+    aeoFaqs: [
+      {
+        q: 'Where is Consulting and Services Pro LLC (CASPRO) located?',
+        a: 'CASPRO is headquartered in Houston, Texas, USA, providing local US solutions architect accountability backed by distributed 24/7 global agile engineering squads.',
+      },
+      {
+        q: 'How does CASPRO ensure code quality and security governance?',
+        a: 'Every engagement embeds Zero-Trust architecture, automated CI/CD security scanning, peer code reviews, bilateral NDAs, and 100% client intellectual property ownership from day one.',
+      },
+    ],
   },
   services: {
     key: 'services',
     path: '/services',
     title: 'Enterprise IT Services & Capabilities | CASPRO Consulting',
     description:
-      "Explore CASPRO's IT services: IT strategy, custom software, SAP Security & GRC, Cloud & DevOps, Enterprise AI, cybersecurity & technical SEO.",
+      "Explore CASPRO's 9 IT practices: IT strategy, custom software, SAP Security & GRC, Cloud DevOps, Enterprise AI, cybersecurity & technical SEO.",
     keywords:
       'CASPRO services, IT strategy consulting, custom software development, SAP GRC SoD remediation, Kubernetes cloud migration, enterprise AI RAG, technical SEO',
     aeoFaqs: [
@@ -102,6 +112,16 @@ const pagesMeta = {
       'See how CASPRO helped enterprise teams reach 99.99% uptime, reduce cloud TCO by 48%, and remediate 1,400+ SAP GRC conflicts with zero operational downtime.',
     keywords:
       'CASPRO case studies, SAP GRC SoD case study, AWS EKS Kubernetes migration, fintech cloud optimization, enterprise IT results',
+    aeoFaqs: [
+      {
+        q: 'How many SAP GRC conflicts did CASPRO remediate in its enterprise manufacturing engagement?',
+        a: 'CASPRO cleared over 1,400 Segregation of Duties (SoD) conflicts across 18 regional operating subsidiaries, redesigned 350+ roles, and cut user provisioning time by 65% ahead of an S/4HANA rollout.',
+      },
+      {
+        q: 'What cloud cost and latency improvements did CASPRO achieve for its FinTech Kubernetes migration?',
+        a: 'Migrating a monolithic payments backend to Terraform-managed AWS EKS reduced API latency from 380ms to 42ms, achieved 99.99% production uptime, and cut cloud infrastructure costs by 48%.',
+      },
+    ],
   },
   roiCalculator: {
     key: 'roi-calculator',
@@ -174,7 +194,7 @@ const pagesMeta = {
     path: '/security',
     title: 'Security Statement | CASPRO Consulting',
     description:
-      "Learn about CASPRO LLC's security practices, TLS transport encryption, strict HTTP security headers, Zero-Trust engineering, and vulnerability reporting.",
+      "Learn about CASPRO LLC's security practices, TLS encryption, strict HTTP security headers, Zero-Trust engineering, and vulnerability reporting.",
     keywords: 'CASPRO security statement, CSP HSTS Node.js security, zero-trust architecture',
   },
 };
@@ -373,6 +393,68 @@ function buildJsonLd(pageKey) {
           description: n.desc,
           url: `${BASE_URL}${n.href}`,
         })),
+      ],
+    });
+
+    graph.push({
+      '@type': 'HowTo',
+      '@id': `${BASE_URL}/#delivery-framework`,
+      name: 'The CASPRO Agile Delivery Framework',
+      description: 'Four-step enterprise software engineering and cloud governance methodology.',
+      step: [
+        {
+          '@type': 'HowToStep',
+          position: 1,
+          name: 'Discover & Audit',
+          text: 'Audit legacy architecture, evaluate security posture, and define measurable project KPIs.',
+        },
+        {
+          '@type': 'HowToStep',
+          position: 2,
+          name: 'Blueprint & Design',
+          text: 'Create scalable cloud topologies, microservice specifications, UI/UX systems, and sprint roadmaps.',
+        },
+        {
+          '@type': 'HowToStep',
+          position: 3,
+          name: 'Agile Build & CI/CD',
+          text: 'Deliver bi-weekly sprints with automated testing, peer code reviews, continuous integration, and stakeholder demos.',
+        },
+        {
+          '@type': 'HowToStep',
+          position: 4,
+          name: 'Scale & 24/7 Support',
+          text: 'Execute production rollout, monitoring, performance tuning, GRC compliance verification, and SLA maintenance.',
+        },
+      ],
+    });
+  }
+
+  if (pageKey === 'caseStudies') {
+    graph.push({
+      '@type': 'ItemList',
+      name: 'CASPRO Enterprise Engineering Case Studies',
+      itemListElement: [
+        {
+          '@type': 'Article',
+          position: 1,
+          headline: 'Global Logistics Enterprise: SAP GRC Access Control & SoD Overhaul',
+          description:
+            'Cleared 1,400+ Segregation of Duties conflicts across 18 subsidiaries, redesigned 350+ roles, and cut provisioning turnaround by 65%.',
+          author: { '@id': `${BASE_URL}/#organization` },
+          publisher: { '@id': `${BASE_URL}/#organization` },
+          url: `${BASE_URL}/case-studies`,
+        },
+        {
+          '@type': 'Article',
+          position: 2,
+          headline: 'FinTech Banking SaaS: High-Availability AWS Kubernetes Migration',
+          description:
+            'Migrated monolithic payments platform to Terraform-managed AWS EKS microservices with 99.99% uptime, 42ms API latency, and 48% cloud cost savings.',
+          author: { '@id': `${BASE_URL}/#organization` },
+          publisher: { '@id': `${BASE_URL}/#organization` },
+          url: `${BASE_URL}/case-studies`,
+        },
       ],
     });
   }
