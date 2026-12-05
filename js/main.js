@@ -325,7 +325,7 @@ function initContactForms() {
 
       const fullName = (firstName + ' ' + lastName).trim() || 'Prospective Client';
 
-      // Background submission directly to casprollc2022@gmail.com without opening external mail client
+      // Background submission directly without opening external mail client
       fetch('https://formsubmit.co/ajax/casprollc2022@gmail.com', {
         method: 'POST',
         headers: {
@@ -343,13 +343,18 @@ function initContactForms() {
           target_sla: 'less than 24 hours'
         })
       })
-      .then(res => res.json())
-      .catch(() => ({}))
+      .then(res => res.json().then(data => ({ ok: res.ok, data })))
+      .then(({ ok, data }) => {
+        if (!ok || data.success === false || data.success === 'false') throw new Error('send failed');
+        contactForm.reset();
+        showToast('Thanks! We received your inquiry and will reply within 24 hours.', 'success');
+      })
+      .catch(() => {
+        showToast('Sorry, your message could not be sent. Please call (346) 645-3445 or email us directly.', 'error');
+      })
       .finally(() => {
         submitBtn.innerHTML = originalText;
         submitBtn.disabled = false;
-        contactForm.reset();
-        showToast('Inquiry sent directly to casprollc2022@gmail.com! Our Solutions Architect will reach out in less than 24 hours.', 'success');
       });
     });
   }
@@ -367,7 +372,7 @@ function initContactForms() {
       const service = modalForm.querySelector('[name="service"], #modalService, select')?.value || 'Discovery Consultation';
       const message = modalForm.querySelector('[name="message"], #modalMessage, textarea')?.value || '';
 
-      // Direct background transmission to casprollc2022@gmail.com without opening mail clients
+      // Direct background transmission without opening mail clients
       fetch('https://formsubmit.co/ajax/casprollc2022@gmail.com', {
         method: 'POST',
         headers: {
@@ -383,11 +388,9 @@ function initContactForms() {
           target_sla: 'less than 24 hours'
         })
       })
-      .then(res => res.json())
-      .catch(() => ({}))
-      .finally(() => {
-        submitBtn.innerHTML = originalText;
-        submitBtn.disabled = false;
+      .then(res => res.json().then(data => ({ ok: res.ok, data })))
+      .then(({ ok, data }) => {
+        if (!ok || data.success === false || data.success === 'false') throw new Error('send failed');
         modalForm.reset();
         const modal = document.getElementById('discoveryModal');
         if (modal) {
@@ -395,7 +398,14 @@ function initContactForms() {
           modal.setAttribute('aria-hidden', 'true');
           document.body.style.overflow = '';
         }
-        showToast('Discovery Call Request sent directly to casprollc2022@gmail.com! We will confirm your calendar invitation shortly.', 'success');
+        showToast('Thanks! We received your inquiry and will reply within 24 hours.', 'success');
+      })
+      .catch(() => {
+        showToast('Sorry, your message could not be sent. Please call (346) 645-3445 or email us directly.', 'error');
+      })
+      .finally(() => {
+        submitBtn.innerHTML = originalText;
+        submitBtn.disabled = false;
       });
     });
   }
@@ -403,24 +413,44 @@ function initContactForms() {
   if (newsletterForm) {
     newsletterForm.addEventListener('submit', (e) => {
       e.preventDefault();
+      const submitBtn = newsletterForm.querySelector('button[type="submit"]');
+      const originalText = submitBtn ? submitBtn.innerHTML : '';
+      if (submitBtn) submitBtn.disabled = true;
+
       const emailInput = newsletterForm.querySelector('input[type="email"]');
       const emailVal = emailInput ? emailInput.value : '';
-      if (emailVal) {
-        fetch('https://formsubmit.co/ajax/casprollc2022@gmail.com', {
-          method: 'POST',
-          headers: {
-            'Content-Type': 'application/json',
-            'Accept': 'application/json'
-          },
-          body: JSON.stringify({
-            _subject: `New Newsletter Subscription: ${emailVal}`,
-            email: emailVal,
-            subscription: 'Enterprise Tech Insights'
-          })
-        }).catch(() => {});
+      if (!emailVal) {
+        if (submitBtn) submitBtn.disabled = false;
+        return;
       }
-      newsletterForm.reset();
-      showToast('Subscribed to CASPRO Enterprise Tech Insights.', 'success');
+
+      fetch('https://formsubmit.co/ajax/casprollc2022@gmail.com', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'Accept': 'application/json'
+        },
+        body: JSON.stringify({
+          _subject: `New Newsletter Subscription: ${emailVal}`,
+          email: emailVal,
+          subscription: 'Enterprise Tech Insights'
+        })
+      })
+      .then(res => res.json().then(data => ({ ok: res.ok, data })))
+      .then(({ ok, data }) => {
+        if (!ok || data.success === false || data.success === 'false') throw new Error('send failed');
+        newsletterForm.reset();
+        showToast('Subscribed to CASPRO Enterprise Tech Insights.', 'success');
+      })
+      .catch(() => {
+        showToast('Sorry, your subscription could not be sent. Please call (346) 645-3445 or email us directly.', 'error');
+      })
+      .finally(() => {
+        if (submitBtn) {
+          submitBtn.innerHTML = originalText;
+          submitBtn.disabled = false;
+        }
+      });
     });
   }
 }
@@ -453,11 +483,13 @@ function showToast(message, type = 'info') {
   }
 
   const toast = document.createElement('div');
-  toast.className = 'toast';
+  toast.className = `toast${type === 'error' ? ' toast-error' : ''}`;
 
   let iconSvg = `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#00f0ff" stroke-width="2"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 14 14"></polyline></svg>`;
   if (type === 'success') {
     iconSvg = `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#10b981" stroke-width="2"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path><polyline points="22 4 12 14.01 9 11.01"></polyline></svg>`;
+  } else if (type === 'error') {
+    iconSvg = `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#ef4444" stroke-width="2"><circle cx="12" cy="12" r="10"></circle><line x1="15" y1="9" x2="9" y2="15"></line><line x1="9" y1="9" x2="15" y2="15"></line></svg>`;
   }
 
   toast.innerHTML = `${iconSvg} <span>${message}</span>`;
