@@ -3,8 +3,8 @@
   "short_name": "CASPRO",
   "start_url": "/",
   "display": "standalone",
-  "background_color": "#070a11",
-  "theme_color": "#070a11",
+  "background_color": "#000000",
+  "theme_color": "#000000",
   "description": "Enterprise IT consulting, custom software engineering, cloud modernization, and SAP GRC security governance.",
   "icons": [
     {
