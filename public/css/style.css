@@ -1121,86 +1121,120 @@ textarea.form-control {
 }
 
 /* ==========================================================================
-   FOOTER
+   FOOTER (COMPACT EXECUTIVE RIBBON)
    ========================================================================== */
 .site-footer {
   background: #050811;
   border-top: 1px solid var(--border-glass);
-  padding: 56px 0 28px 0;
+  padding: 16px 0 14px 0;
   position: relative;
   z-index: 10;
   content-visibility: auto;
-  contain-intrinsic-size: 1px 400px;
+  contain-intrinsic-size: 1px 96px;
 }
 
-.footer-grid {
-  display: grid;
-  grid-template-columns: 1.35fr 1.05fr 1fr 1.35fr;
-  gap: 36px;
-  margin-bottom: 40px;
+.footer-ribbon-main {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px 20px;
+  padding-bottom: 12px;
 }
 
-.footer-brand p {
-  margin-top: 14px;
-  font-size: 0.88rem;
-  color: var(--text-secondary);
-  line-height: 1.6;
-  max-width: 320px;
+.footer-ribbon-brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  text-decoration: none;
+  font-family: var(--font-heading);
 }
 
-.footer-heading {
-  font-size: 0.98rem;
-  font-weight: 700;
-  color: var(--text-primary);
-  margin-bottom: 16px;
+.footer-ribbon-icon {
+  width: 26px;
+  height: 26px;
+  border-radius: 6px;
+  background: var(--gradient-btn);
+  color: #ffffff;
+  font-weight: 800;
+  font-size: 0.9rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.footer-ribbon-name {
+  font-size: 1.05rem;
+  font-weight: 800;
+  color: #ffffff;
   letter-spacing: -0.01em;
 }
 
-.footer-links {
-  list-style: none;
+.footer-ribbon-nav {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px 16px;
 }
 
-.footer-links li {
-  margin-bottom: 9px;
-}
-
-.footer-links a {
+.footer-ribbon-nav a {
   color: var(--text-secondary);
   text-decoration: none;
-  font-size: 0.88rem;
+  font-size: 0.84rem;
+  font-weight: 500;
   transition: var(--transition);
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
 }
 
-.footer-links a:hover {
+.footer-ribbon-nav a:hover {
   color: var(--accent-cyan);
-  transform: translateX(2px);
+}
+
+.footer-ribbon-contact {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 4px 10px;
+  font-size: 0.82rem;
+  color: var(--text-muted);
+}
+
+.footer-ribbon-contact a {
+  color: var(--text-secondary);
+  text-decoration: none;
+  transition: var(--transition);
+}
+
+.footer-ribbon-contact a:hover {
+  color: var(--accent-cyan);
+}
+
+.footer-sep {
+  opacity: 0.45;
 }
 
 .footer-bottom {
   border-top: 1px solid var(--border-glass);
-  padding-top: 20px;
+  padding-top: 10px;
   display: flex;
   justify-content: space-between;
   align-items: center;
   flex-wrap: wrap;
-  gap: 12px;
+  gap: 8px 16px;
 }
 
 .footer-bottom-text {
-  font-size: 0.8rem;
+  font-size: 0.76rem;
   color: var(--text-muted);
 }
 
 .footer-legal-links {
   display: flex;
-  gap: 16px;
+  flex-wrap: wrap;
+  gap: 14px;
 }
 
 .footer-legal-links a {
-  font-size: 0.8rem;
+  font-size: 0.76rem;
   color: var(--text-muted);
   text-decoration: none;
 }
@@ -1446,7 +1480,6 @@ textarea.form-control {
   .methodology-grid { grid-template-columns: repeat(2, 1fr); }
   .calculator-wrapper { grid-template-columns: 1fr; }
   .contact-layout-grid { grid-template-columns: 1fr; }
-  .footer-grid { grid-template-columns: 1fr 1fr; }
   .roi-compare-grid { grid-template-columns: 1fr; }
   .service-detail-grid { grid-template-columns: 1fr; }
   .case-detail-grid { grid-template-columns: 1fr; }
@@ -1521,13 +1554,16 @@ textarea.form-control {
 
 @media (max-width: 768px) {
   footer a, .footer-links a, nav a, button {
-    display: inline-block;
+    display: inline-flex;
+    align-items: center;
     min-height: 44px;
     padding: 10px 6px;
   }
-  footer a.brand-logo {
+  footer a.brand-logo,
+  footer a.footer-ribbon-brand {
     display: inline-flex;
     align-items: center;
+    padding: 8px 4px;
   }
   .footer-links a {
     display: inline-flex;
@@ -1597,14 +1633,19 @@ textarea.form-control {
   .methodology-grid {
     grid-template-columns: 1fr;
   }
-  .footer-grid {
-    grid-template-columns: 1fr;
-    gap: 24px;
+  .footer-ribbon-main {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 10px;
+  }
+  .footer-ribbon-brand {
+    display: inline-flex;
+    align-items: center;
   }
   .footer-bottom {
     flex-direction: column;
     align-items: flex-start;
-    gap: 12px;
+    gap: 6px;
   }
   input, select, textarea, .form-control {
     font-size: 16px !important;
