@@ -1,4 +1,5 @@
 const express = require('express');
+const nodemailer = require('nodemailer');
 const { sanitizeText, isValidEmail, createRateLimiter } = require('../utils/security');
 const { company, BASE_URL } = require('../data/siteData');
 
@@ -7,6 +8,7 @@ const router = express.Router();
 const ALLOWED_ORIGINS = new Set([
   'https://www.casprollc.com',
   'https://casprollc.com',
+  'https://casprollc2.vercel.app',
 ]);
 
 const contactRateLimiter = createRateLimiter({
@@ -17,9 +19,78 @@ const contactRateLimiter = createRateLimiter({
 function isAllowedOrigin(origin) {
   if (!origin) return true; // Same-origin or direct tool call without Origin header
   if (ALLOWED_ORIGINS.has(origin)) return true;
+  if (/^https:\/\/casprollc2(?:-[a-z0-9-]+)?\.vercel\.app$/i.test(origin)) return true;
   if (/^https:\/\/[a-z0-9-]+-anil-68d8\.vercel\.app$/i.test(origin)) return true;
   if (/^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/i.test(origin)) return true;
   return false;
+}
+
+function resolveSmtpConfig(env = process.env) {
+  const user = sanitizeText(env.SMTP_USER || env.GMAIL_USER || '', 254);
+  const rawPass = String(env.SMTP_PASS || env.GMAIL_APP_PASSWORD || '').trim().slice(0, 500);
+  const inferredHost = user.toLowerCase().endsWith('@gmail.com') ? 'smtp.gmail.com' : '';
+  const host = sanitizeText(env.SMTP_HOST || inferredHost, 255);
+  const pass =
+    host.toLowerCase() === 'smtp.gmail.com' && /^[a-z0-9]{4}(?: [a-z0-9]{4}){3}$/i.test(rawPass)
+      ? rawPass.replace(/ /g, '')
+      : rawPass;
+
+  if (!host || !user || !pass) return null;
+
+  const port = Number.parseInt(env.SMTP_PORT || '465', 10) || 465;
+  const secure = env.SMTP_SECURE ? env.SMTP_SECURE === 'true' : port === 465;
+  const to = sanitizeText(env.CONTACT_TO_EMAIL || company.email, 254);
+  const from = String(env.SMTP_FROM || '').trim().slice(0, 254) || `"CASPRO Website" <${user}>`;
+  return { host, port, secure, auth: { user, pass }, to, from };
+}
+
+function escapeHtml(value) {
+  return String(value ?? '')
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
+}
+
+async function sendViaSmtp(smtpConfig, payload, replyTo) {
+  const transporter = nodemailer.createTransport({
+    host: smtpConfig.host,
+    port: smtpConfig.port,
+    secure: smtpConfig.secure,
+    auth: smtpConfig.auth,
+  });
+
+  const rows = Object.entries(payload)
+    .filter(([key]) => !key.startsWith('_'))
+    .map(([key, value]) => [key.replace(/_/g, ' '), String(value ?? '')]);
+
+  const text = rows.map(([label, value]) => `${label}: ${value}`).join('\n');
+  const html = `
+    <div style="font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; color: #0f172a; max-width: 680px;">
+      <h2 style="margin: 0 0 12px; color: #d97706;">${escapeHtml(payload._subject || 'New CASPRO Submission')}</h2>
+      <table style="border-collapse: collapse; width: 100%; font-size: 14px;">
+        ${rows
+          .map(
+            ([label, value]) => `
+          <tr>
+            <td style="padding: 8px 12px; border: 1px solid #e2e8f0; font-weight: 600; background: #f8fafc; width: 200px; text-transform: capitalize; vertical-align: top;">${escapeHtml(label)}</td>
+            <td style="padding: 8px 12px; border: 1px solid #e2e8f0; white-space: pre-wrap;">${escapeHtml(value)}</td>
+          </tr>`
+          )
+          .join('')}
+      </table>
+    </div>
+  `;
+
+  await transporter.sendMail({
+    from: smtpConfig.from,
+    to: smtpConfig.to,
+    replyTo,
+    subject: payload._subject || 'New CASPRO Website Inquiry',
+    text,
+    html,
+  });
 }
 
 // Always prevent search engines from indexing API responses
@@ -134,6 +205,15 @@ router.post('/contact', contactRateLimiter, async (req, res) => {
       };
     }
 
+    const smtpConfig = resolveSmtpConfig(process.env);
+    if (smtpConfig) {
+      await sendViaSmtp(smtpConfig, payload, email);
+      return res.json({
+        success: true,
+        message: 'Thanks! We received your inquiry and will reply within 24 hours.',
+      });
+    }
+
     const targetEndpoint =
       process.env.FORMSUBMIT_ENDPOINT || `https://formsubmit.co/ajax/${company.email}`;
 
@@ -145,14 +225,23 @@ router.post('/contact', contactRateLimiter, async (req, res) => {
         Origin: BASE_URL,
         Referer: `${BASE_URL}/contact`,
       },
-      body: JSON.stringify(payload),
+      body: JSON.stringify({
+        ...payload,
+        _template: 'table',
+        _captcha: 'false',
+        _replyto: email,
+        _honey: '',
+      }),
     });
 
     const data = await upstream.json().catch(() => ({}));
     if (!upstream.ok || data.success === false || data.success === 'false') {
       return res.status(502).json({
         success: false,
-        error: 'Message delivery failed upstream. Please call (346) 645-3445 or email us directly.',
+        code: 'UPSTREAM_DELIVERY_FAILED',
+        error:
+          data.message ||
+          'Message delivery failed upstream. Please call (346) 645-3445 or email us directly.',
       });
     }
 

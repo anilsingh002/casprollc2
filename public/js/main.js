@@ -301,21 +301,85 @@ function initModalHandling() {
 /* -------------------------------------------------------------------------- */
 /* Secure In-Page Form Submissions via Same-Origin Node.js API                */
 /* -------------------------------------------------------------------------- */
-async function postToBackend(payload) {
-  const response = await fetch('/api/contact', {
+const FORMSUBMIT_DIRECT_ENDPOINT = 'https://formsubmit.co/ajax/casprollc2022@gmail.com';
+
+async function sendDirectFormSubmit(payload) {
+  if (payload._gotcha || payload.website) {
+    return { success: true };
+  }
+
+  const subject =
+    payload.formType === 'discovery'
+      ? `Discovery Call Request: ${payload.name || 'Prospective Client'} (${payload.service || 'Discovery'})`
+      : payload.formType === 'newsletter'
+        ? `New Newsletter Subscription: ${payload.email || ''}`
+        : `New Enterprise Inquiry: ${payload.name || 'Prospective Client'} (${payload.company || 'Not provided'})`;
+
+  const directPayload = {
+    _subject: subject,
+    _template: 'table',
+    _captcha: 'false',
+    _replyto: payload.email || '',
+    _honey: '',
+    email: payload.email || '',
+  };
+
+  if (payload.name) directPayload.name = payload.name;
+  if (payload.phone) directPayload.phone = payload.phone;
+  if (payload.company) directPayload.company = payload.company;
+  if (payload.service) directPayload.service = payload.service;
+  if (payload.message) directPayload.message = payload.message;
+
+  const response = await fetch(FORMSUBMIT_DIRECT_ENDPOINT, {
     method: 'POST',
     headers: {
       'Content-Type': 'application/json',
       Accept: 'application/json',
     },
-    body: JSON.stringify(payload),
+    body: JSON.stringify(directPayload),
   });
 
   const data = await response.json().catch(() => ({}));
   if (!response.ok || data.success === false || data.success === 'false') {
-    throw new Error(data.error || 'send failed');
+    throw new Error(data.message || 'Unable to send message right now. Please call (346) 645-3445 directly.');
   }
   return data;
+}
+
+async function postToBackend(payload) {
+  let response = null;
+  let data = {};
+  let networkError = null;
+
+  try {
+    response = await fetch('/api/contact', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        Accept: 'application/json',
+      },
+      body: JSON.stringify(payload),
+    });
+    data = await response.json().catch(() => ({}));
+  } catch (err) {
+    networkError = err;
+  }
+
+  if (response && response.ok && data.success !== false && data.success !== 'false') {
+    return data;
+  }
+
+  // Client validation / security / rate-limit errors should be shown directly without fallback
+  if (response && [400, 403, 415, 429].includes(response.status)) {
+    throw new Error(data.error || 'Please check your form details and try again.');
+  }
+
+  // If server upstream failed (e.g. 502/500/network), fall back directly via browser FormSubmit AJAX
+  if (networkError || !response || response.status >= 500 || response.status === 404) {
+    return sendDirectFormSubmit(payload);
+  }
+
+  throw new Error(data.error || 'send failed');
 }
 
 function initContactForms() {
@@ -359,8 +423,12 @@ function initContactForms() {
           contactForm.reset();
           showToast('Thanks! We received your inquiry and will reply within 24 hours.', 'success');
         })
-        .catch(() => {
-          showToast('Sorry, your message could not be sent. Please call (346) 645-3445 or email us directly.', 'error');
+        .catch((err) => {
+          showToast(
+            (err && err.message) ||
+              'Sorry, your message could not be sent. Please call (346) 645-3445 or email us directly.',
+            'error'
+          );
         })
         .finally(() => {
           submitBtn.innerHTML = originalText;
@@ -401,8 +469,12 @@ function initContactForms() {
           }
           showToast('Thanks! We received your inquiry and will reply within 24 hours.', 'success');
         })
-        .catch(() => {
-          showToast('Sorry, your message could not be sent. Please call (346) 645-3445 or email us directly.', 'error');
+        .catch((err) => {
+          showToast(
+            (err && err.message) ||
+              'Sorry, your message could not be sent. Please call (346) 645-3445 or email us directly.',
+            'error'
+          );
         })
         .finally(() => {
           submitBtn.innerHTML = originalText;
@@ -430,8 +502,12 @@ function initContactForms() {
           newsletterForm.reset();
           showToast('Subscribed to CASPRO Enterprise Tech Insights.', 'success');
         })
-        .catch(() => {
-          showToast('Sorry, your subscription could not be sent. Please call (346) 645-3445 or email us directly.', 'error');
+        .catch((err) => {
+          showToast(
+            (err && err.message) ||
+              'Sorry, your subscription could not be sent. Please call (346) 645-3445 or email us directly.',
+            'error'
+          );
         })
         .finally(() => {
           if (submitBtn) {
