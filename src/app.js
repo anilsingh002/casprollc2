@@ -43,6 +43,7 @@ app.use(
         fontSrc: ["'self'"],
         connectSrc: [
           "'self'",
+          'https://api.web3forms.com',
           'https://formsubmit.co',
           'https://www.google-analytics.com',
           'https://*.google-analytics.com',

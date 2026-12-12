@@ -132,6 +132,75 @@ test('POST /api/contact validates required fields, ignores honeypot, and dispatc
   }
 });
 
+test('POST /api/contact delivers via WEB3FORMS_ACCESS_KEY when configured and returns 503 when unconfigured', async () => {
+  const web3Bodies = [];
+  const stubWeb3 = http.createServer(async (req, res) => {
+    const chunks = [];
+    for await (const chunk of req) chunks.push(chunk);
+    web3Bodies.push(JSON.parse(Buffer.concat(chunks).toString('utf8')));
+    res.writeHead(200, { 'Content-Type': 'application/json' });
+    res.end(JSON.stringify({ success: true, message: 'Email sent successfully!' }));
+  });
+
+  await new Promise((resolve) => stubWeb3.listen(0, '127.0.0.1', resolve));
+  const prevKey = process.env.WEB3FORMS_ACCESS_KEY;
+  const prevEndpoint = process.env.WEB3FORMS_ENDPOINT;
+  const prevFs = process.env.FORMSUBMIT_ENDPOINT;
+  delete process.env.FORMSUBMIT_ENDPOINT;
+
+  const server = app.listen(0, '127.0.0.1');
+  await new Promise((resolve) => server.once('listening', resolve));
+  const { port } = server.address();
+  const baseUrl = `http://127.0.0.1:${port}`;
+
+  try {
+    delete process.env.WEB3FORMS_ACCESS_KEY;
+    const unconfiguredRes = await fetch(`${baseUrl}/api/contact`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        formType: 'discovery',
+        name: 'No Key',
+        email: 'nokey@example.com',
+        message: 'Check unconfigured',
+      }),
+    });
+    assert.equal(unconfiguredRes.status, 503);
+    assert.equal((await unconfiguredRes.json()).code, 'EMAIL_PROVIDER_NOT_CONFIGURED');
+
+    process.env.WEB3FORMS_ACCESS_KEY = 'test-access-key-123';
+    process.env.WEB3FORMS_ENDPOINT = `http://127.0.0.1:${stubWeb3.address().port}/submit`;
+
+    const okRes = await fetch(`${baseUrl}/api/contact`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        formType: 'discovery',
+        name: 'Sarah Jenkins',
+        email: 'sarah@company.com',
+        service: 'Cloud Migration & DevOps',
+        message: 'Fast Web3Forms delivery test',
+        sourcePage: '/services',
+      }),
+    });
+    assert.equal(okRes.status, 200);
+    assert.equal((await okRes.json()).success, true);
+    assert.equal(web3Bodies.length, 1);
+    assert.equal(web3Bodies[0].access_key, 'test-access-key-123');
+    assert.equal(web3Bodies[0].replyto, 'sarah@company.com');
+    assert.equal(web3Bodies[0].area_of_interest, 'Cloud Migration & DevOps');
+  } finally {
+    if (prevKey === undefined) delete process.env.WEB3FORMS_ACCESS_KEY;
+    else process.env.WEB3FORMS_ACCESS_KEY = prevKey;
+    if (prevEndpoint === undefined) delete process.env.WEB3FORMS_ENDPOINT;
+    else process.env.WEB3FORMS_ENDPOINT = prevEndpoint;
+    if (prevFs === undefined) delete process.env.FORMSUBMIT_ENDPOINT;
+    else process.env.FORMSUBMIT_ENDPOINT = prevFs;
+    await new Promise((resolve) => server.close(resolve));
+    await new Promise((resolve) => stubWeb3.close(resolve));
+  }
+});
+
 test('public/js/main.js avoids honeypot input[type="text"] collision and _captcha', () => {
   const mainJs = fs.readFileSync(path.join(__dirname, '..', 'public', 'js', 'main.js'), 'utf8');
   assert.doesNotMatch(mainJs, /input\[type="text"\]/);

@@ -349,14 +349,30 @@ async function sendDirectFormSubmit(payload) {
   if (payload.message) directPayload.message = payload.message;
   if (payload.sourcePage) directPayload.source_page = payload.sourcePage;
 
-  const response = await fetch(FORMSUBMIT_DIRECT_ENDPOINT, {
-    method: 'POST',
-    headers: {
-      'Content-Type': 'application/json',
-      Accept: 'application/json',
-    },
-    body: JSON.stringify(directPayload),
-  });
+  const controller = typeof AbortController !== 'undefined' ? new AbortController() : null;
+  const timeoutId = controller ? setTimeout(() => controller.abort(), 15000) : null;
+
+  let response;
+  try {
+    response = await fetch(FORMSUBMIT_DIRECT_ENDPOINT, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        Accept: 'application/json',
+      },
+      body: JSON.stringify(directPayload),
+      signal: controller ? controller.signal : undefined,
+    });
+  } catch (err) {
+    if (err && err.name === 'AbortError') {
+      throw new Error(
+        'Email service timed out. Set WEB3FORMS_ACCESS_KEY in Vercel or call (346) 645-3445.'
+      );
+    }
+    throw err;
+  } finally {
+    if (timeoutId) clearTimeout(timeoutId);
+  }
 
   const data = await response.json().catch(() => ({}));
   if (!response.ok || data.success === false || data.success === 'false') {

@@ -53,6 +53,40 @@ function escapeHtml(value) {
     .replace(/'/g, '&#39;');
 }
 
+async function sendViaWeb3Forms(accessKey, payload, replyTo) {
+  const endpoint = process.env.WEB3FORMS_ENDPOINT || 'https://api.web3forms.com/submit';
+  const web3Payload = {
+    access_key: accessKey,
+    subject: payload._subject || 'New CASPRO Website Inquiry',
+    from_name: 'CASPRO Website',
+    replyto: replyTo,
+  };
+
+  for (const [key, value] of Object.entries(payload)) {
+    if (!key.startsWith('_')) {
+      web3Payload[key] = value;
+    }
+  }
+
+  const upstream = await fetch(endpoint, {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+      Accept: 'application/json',
+    },
+    body: JSON.stringify(web3Payload),
+    signal: AbortSignal.timeout(8000),
+  });
+
+  const data = await upstream.json().catch(() => ({}));
+  if (!upstream.ok || data.success === false || data.success === 'false') {
+    const err = new Error(data.message || 'Web3Forms delivery failed.');
+    err.statusCode = 502;
+    throw err;
+  }
+  return data;
+}
+
 async function sendViaSmtp(smtpConfig, payload, replyTo) {
   const transporter = nodemailer.createTransport({
     host: smtpConfig.host,
@@ -218,8 +252,25 @@ router.post('/contact', contactRateLimiter, async (req, res) => {
       });
     }
 
-    const targetEndpoint =
-      process.env.FORMSUBMIT_ENDPOINT || `https://formsubmit.co/ajax/${company.email}`;
+    const web3FormsKey = String(process.env.WEB3FORMS_ACCESS_KEY || '').trim();
+    if (web3FormsKey) {
+      await sendViaWeb3Forms(web3FormsKey, payload, email);
+      return res.json({
+        success: true,
+        message: 'Thanks! We received your inquiry and will reply within 24 hours.',
+      });
+    }
+
+    if (!process.env.FORMSUBMIT_ENDPOINT) {
+      return res.status(503).json({
+        success: false,
+        code: 'EMAIL_PROVIDER_NOT_CONFIGURED',
+        error:
+          'Server email provider is not configured yet. Set WEB3FORMS_ACCESS_KEY (or SMTP_USER and SMTP_PASS) in Vercel Environment Variables.',
+      });
+    }
+
+    const targetEndpoint = process.env.FORMSUBMIT_ENDPOINT;
 
     const upstream = await fetch(targetEndpoint, {
       method: 'POST',
@@ -230,7 +281,7 @@ router.post('/contact', contactRateLimiter, async (req, res) => {
         Referer: `${BASE_URL}/contact`,
       },
       body: JSON.stringify(payload),
-      signal: AbortSignal.timeout(9000),
+      signal: AbortSignal.timeout(8000),
     });
 
     const data = await upstream.json().catch(() => ({}));
