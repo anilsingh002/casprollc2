@@ -233,17 +233,18 @@
       <div class="badge-pill" style="margin-bottom: 10px;">Architecture Consultation</div>
       <h3 style="font-size: 1.4rem; margin-bottom: 10px;">Discuss Your Technical Goals</h3>
       <form id="modalContactForm">
+        <input type="text" name="_gotcha" tabindex="-1" autocomplete="off" style="display: none;" aria-hidden="true">
         <div class="form-group">
           <label class="form-label">Full Name *</label>
-          <input type="text" class="form-control" required>
+          <input type="text" name="fullName" class="form-control" required>
         </div>
         <div class="form-group">
           <label class="form-label">Work Email *</label>
-          <input type="email" class="form-control" required>
+          <input type="email" name="email" class="form-control" required>
         </div>
         <div class="form-group">
           <label class="form-label">Message</label>
-          <textarea class="form-control" rows="3" placeholder="Brief project summary..."></textarea>
+          <textarea name="message" class="form-control" rows="3" placeholder="Brief project summary..."></textarea>
         </div>
         <button type="submit" class="btn btn-primary btn-sm" style="width: 100%; padding: 11px;">Submit Request</button>
       </form>

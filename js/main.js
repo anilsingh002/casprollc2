@@ -228,25 +228,49 @@ function initModalHandling() {
   const modalOverlay = document.getElementById('discoveryModal');
   const openBtns = document.querySelectorAll('.open-discovery-modal');
   const closeBtn = document.getElementById('closeDiscoveryModal');
+  const modalForm = document.getElementById('modalContactForm');
 
   if (!modalOverlay) return;
+
+  function closeModal() {
+    modalOverlay.classList.remove('active');
+    modalOverlay.setAttribute('aria-hidden', 'true');
+  }
 
   openBtns.forEach(btn => {
     btn.addEventListener('click', (e) => {
       e.preventDefault();
+      if (modalForm) {
+        modalForm.dataset.triggerLabel = btn.textContent.trim();
+        const practice = btn.getAttribute('data-practice');
+        const practiceSelect = modalForm.querySelector('select[name="practice"]');
+        if (practice && practiceSelect) {
+          const matchedOption = Array.from(practiceSelect.options).find(
+            opt => opt.value === practice || opt.text === practice
+          );
+          if (matchedOption) {
+            practiceSelect.value = matchedOption.value;
+          }
+        }
+      }
       modalOverlay.classList.add('active');
+      modalOverlay.setAttribute('aria-hidden', 'false');
     });
   });
 
   if (closeBtn) {
-    closeBtn.addEventListener('click', () => {
-      modalOverlay.classList.remove('active');
-    });
+    closeBtn.addEventListener('click', closeModal);
   }
 
   modalOverlay.addEventListener('click', (e) => {
     if (e.target === modalOverlay) {
-      modalOverlay.classList.remove('active');
+      closeModal();
+    }
+  });
+
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && modalOverlay.classList.contains('active')) {
+      closeModal();
     }
   });
 }
@@ -260,47 +284,194 @@ function initContactForms() {
   const newsletterForm = document.getElementById('newsletterForm');
 
   if (contactForm) {
-    contactForm.addEventListener('submit', (e) => {
-      e.preventDefault();
-      const submitBtn = contactForm.querySelector('button[type="submit"]');
-      const originalText = submitBtn.innerText;
-      submitBtn.innerText = 'Transmitting securely...';
-      submitBtn.disabled = true;
-
-      setTimeout(() => {
-        submitBtn.innerText = originalText;
-        submitBtn.disabled = false;
-        contactForm.reset();
-        showToast('Inquiry received! Our Solutions Architect will reach out in <2 hours.', 'success');
-      }, 1200);
+    attachEmailSubmission(contactForm, {
+      formType: 'contact',
+      loadingText: 'Sending inquiry...',
+      successMessage: 'Inquiry sent! Our Solutions Architect will reach out in <2 hours.',
     });
   }
 
   if (modalForm) {
-    modalForm.addEventListener('submit', (e) => {
-      e.preventDefault();
-      const submitBtn = modalForm.querySelector('button[type="submit"]');
-      submitBtn.innerText = 'Scheduling...';
-      submitBtn.disabled = true;
-
-      setTimeout(() => {
-        submitBtn.innerText = 'Booked!';
-        submitBtn.disabled = false;
-        modalForm.reset();
+    attachEmailSubmission(modalForm, {
+      formType: 'discovery',
+      loadingText: 'Scheduling...',
+      successMessage: 'Discovery Session request sent! Our team will confirm via email shortly.',
+      onSuccess: () => {
         const modal = document.getElementById('discoveryModal');
-        if (modal) modal.classList.remove('active');
-        showToast('Discovery Session booked! Calendar invitation sent to your email.', 'success');
-      }, 1200);
+        if (modal) {
+          modal.classList.remove('active');
+          modal.setAttribute('aria-hidden', 'true');
+        }
+      },
     });
   }
 
   if (newsletterForm) {
-    newsletterForm.addEventListener('submit', (e) => {
-      e.preventDefault();
-      newsletterForm.reset();
-      showToast('Subscribed to CASPRO Enterprise Tech Insights.', 'success');
+    attachEmailSubmission(newsletterForm, {
+      formType: 'newsletter',
+      loadingText: 'Joining...',
+      successMessage: 'Subscribed to CASPRO Enterprise Tech Insights.',
     });
   }
+}
+
+const STATIC_EMAIL_FALLBACK_ENDPOINT = 'https://formsubmit.co/ajax/casprollc2022@gmail.com';
+
+/**
+ * Checks whether an /api/send-email failure means the backend is absent or unconfigured,
+ * in which case static-hosting fallback delivery should be attempted.
+ */
+function shouldFallbackToStaticEmail(response, result) {
+  if (!response) return true;
+  if ([404, 405, 501].includes(response.status)) return true;
+  if (response.status === 500 && result && result.code === 'SMTP_NOT_CONFIGURED') return true;
+  return false;
+}
+
+/**
+ * Builds a clean FormSubmit AJAX payload for static hosting fallback.
+ */
+function buildStaticFallbackPayload(payload) {
+  const formType = payload.formType || 'discovery';
+  const fullName =
+    formType === 'contact'
+      ? `${payload.firstName || ''} ${payload.lastName || ''}`.trim()
+      : payload.fullName || '';
+
+  const subject =
+    formType === 'newsletter'
+      ? `[CASPRO Newsletter] ${payload.email || ''}`
+      : formType === 'contact'
+        ? `[CASPRO RFP / Contact] ${fullName}${payload.company ? ` (${payload.company})` : ''}`
+        : `[CASPRO Discovery Request] ${fullName}`;
+
+  const body = {
+    _subject: subject,
+    _template: 'table',
+    _captcha: 'false',
+    _replyto: payload.email || '',
+    _honey: '',
+    'Submission Type': formType,
+    email: payload.email || '',
+  };
+
+  if (fullName) body['Full Name'] = fullName;
+  if (payload.phone) body['Phone'] = payload.phone;
+  if (payload.company) body['Company'] = payload.company;
+  if (payload.practice) body['Primary Practice'] = payload.practice;
+  if (payload.budget) body['Budget Range'] = payload.budget;
+  if (payload.message) body['Message'] = payload.message;
+  if (payload.triggerLabel) body['CTA Trigger'] = payload.triggerLabel;
+  if (payload.sourcePage) body['Source Page'] = payload.sourcePage;
+
+  return body;
+}
+
+/**
+ * Sends form data via FormSubmit's JSON AJAX endpoint without opening any email client.
+ */
+async function sendViaStaticFallback(payload) {
+  if (payload._gotcha) {
+    return { ok: true };
+  }
+
+  const response = await fetch(STATIC_EMAIL_FALLBACK_ENDPOINT, {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+      Accept: 'application/json',
+    },
+    body: JSON.stringify(buildStaticFallbackPayload(payload)),
+  });
+
+  const result = await response.json().catch(() => ({}));
+  const isSuccess = response.ok && (result.success === true || result.success === 'true');
+  if (!isSuccess) {
+    throw new Error(result.message || 'Unable to send email right now. Please try again.');
+  }
+  return result;
+}
+
+/**
+ * Wires a form element to submit JSON directly to /api/send-email, with automatic
+ * background fallback for static hosting (never opening an external email client).
+ */
+function attachEmailSubmission(form, { formType, loadingText, successMessage, onSuccess }) {
+  form.addEventListener('submit', async (e) => {
+    e.preventDefault();
+
+    if (window.location.protocol === 'file:') {
+      showToast(
+        'Cannot send email directly from a file:// URL. Run "npm start" and open http://localhost:3000.',
+        'error'
+      );
+      return;
+    }
+
+    const submitBtn = form.querySelector('button[type="submit"]');
+    const originalText = submitBtn ? submitBtn.innerText : '';
+
+    if (submitBtn) {
+      submitBtn.innerText = loadingText;
+      submitBtn.disabled = true;
+    }
+
+    const rawEntries = Object.fromEntries(new FormData(form).entries());
+    const payload = {};
+    for (const [key, value] of Object.entries(rawEntries)) {
+      payload[key] = typeof value === 'string' ? value.trim() : value;
+    }
+    payload.formType = formType;
+    payload.sourcePage = window.location.pathname || '/';
+    if (form.dataset.triggerLabel) {
+      payload.triggerLabel = form.dataset.triggerLabel;
+    }
+
+    try {
+      let response = null;
+      let result = {};
+      let networkError = null;
+
+      try {
+        response = await fetch('/api/send-email', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            Accept: 'application/json',
+          },
+          body: JSON.stringify(payload),
+        });
+        result = await response.json().catch(() => ({}));
+      } catch (fetchErr) {
+        networkError = fetchErr;
+      }
+
+      if (!response || !response.ok || !result.ok) {
+        if (networkError || shouldFallbackToStaticEmail(response, result)) {
+          await sendViaStaticFallback(payload);
+        } else {
+          throw new Error(result.error || 'Unable to send your request right now. Please try again.');
+        }
+      }
+
+      form.reset();
+      if (typeof onSuccess === 'function') {
+        onSuccess();
+      }
+      showToast(successMessage, 'success');
+    } catch (err) {
+      const message =
+        err && err.message
+          ? err.message
+          : 'Unable to send your request right now. Please try again.';
+      showToast(message, 'error');
+    } finally {
+      if (submitBtn) {
+        submitBtn.innerText = originalText;
+        submitBtn.disabled = false;
+      }
+    }
+  });
 }
 
 /* -------------------------------------------------------------------------- */
@@ -334,19 +505,27 @@ function showToast(message, type = 'info') {
 
   const toast = document.createElement('div');
   toast.className = 'toast';
-  
+
   let iconSvg = `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#00f0ff" stroke-width="2"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 14 14"></polyline></svg>`;
   if (type === 'success') {
+    toast.style.borderColor = '#10b981';
     iconSvg = `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#10b981" stroke-width="2"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path><polyline points="22 4 12 14.01 9 11.01"></polyline></svg>`;
+  } else if (type === 'error') {
+    toast.style.borderColor = '#ef4444';
+    iconSvg = `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#ef4444" stroke-width="2"><circle cx="12" cy="12" r="10"></circle><line x1="15" y1="9" x2="9" y2="15"></line><line x1="9" y1="9" x2="15" y2="15"></line></svg>`;
   }
 
-  toast.innerHTML = `${iconSvg} <span>${message}</span>`;
+  toast.innerHTML = iconSvg;
+  const textSpan = document.createElement('span');
+  textSpan.textContent = message;
+  toast.appendChild(textSpan);
   container.appendChild(toast);
 
+  const durationMs = type === 'error' ? 7000 : 4500;
   setTimeout(() => {
     toast.style.transition = 'all 0.4s ease';
     toast.style.opacity = '0';
     toast.style.transform = 'translateX(100%)';
     setTimeout(() => toast.remove(), 400);
-  }, 4000);
+  }, durationMs);
 }

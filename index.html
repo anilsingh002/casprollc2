@@ -745,7 +745,8 @@
             Subscribe to our quarterly executive brief on cloud architecture, SAP GRC compliance, and AI engineering trends.
           </p>
           <form class="newsletter-form" id="newsletterForm">
-            <input type="email" placeholder="corporate@email.com" class="form-control" required style="padding: 8px 12px; font-size: 0.85rem;">
+            <input type="email" name="email" placeholder="corporate@email.com" class="form-control" required style="padding: 8px 12px; font-size: 0.85rem;">
+            <input type="text" name="_gotcha" tabindex="-1" autocomplete="off" style="display: none;" aria-hidden="true">
             <button type="submit" class="btn btn-primary btn-sm">Join</button>
           </form>
           <div style="margin-top: 18px; font-size: 0.82rem; color: var(--text-muted);">
@@ -779,17 +780,18 @@
       </p>
 
       <form id="modalContactForm">
+        <input type="text" name="_gotcha" tabindex="-1" autocomplete="off" style="display: none;" aria-hidden="true">
         <div class="form-group">
           <label class="form-label">Full Name *</label>
-          <input type="text" class="form-control" placeholder="e.g. Sarah Jenkins" required>
+          <input type="text" name="fullName" class="form-control" placeholder="e.g. Sarah Jenkins" required>
         </div>
         <div class="form-group">
           <label class="form-label">Work Email *</label>
-          <input type="email" class="form-control" placeholder="sarah@company.com" required>
+          <input type="email" name="email" class="form-control" placeholder="sarah@company.com" required>
         </div>
         <div class="form-group">
           <label class="form-label">Primary Area of Interest</label>
-          <select class="form-control">
+          <select name="practice" class="form-control">
             <option>Custom Software Development</option>
             <option>SAP Security &amp; GRC Compliance</option>
             <option>Cloud Migration &amp; DevOps</option>
@@ -801,7 +803,7 @@
         </div>
         <div class="form-group">
           <label class="form-label">Brief Project Summary or Questions</label>
-          <textarea class="form-control" rows="3" placeholder="Tell us about your current challenges, timeline, or objectives..."></textarea>
+          <textarea name="message" class="form-control" rows="3" placeholder="Tell us about your current challenges, timeline, or objectives..."></textarea>
         </div>
         <button type="submit" class="btn btn-primary btn-sm" style="width: 100%; padding: 11px;">
           Confirm Discovery Call Request

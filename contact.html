@@ -137,36 +137,37 @@
             <h2 style="font-size: 1.45rem; margin-bottom: 18px;">Send Us Your Project Scope</h2>
 
             <form id="contactForm">
+              <input type="text" name="_gotcha" tabindex="-1" autocomplete="off" style="display: none;" aria-hidden="true">
               <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px;">
                 <div class="form-group">
                   <label class="form-label">First Name *</label>
-                  <input type="text" class="form-control" placeholder="John" required>
+                  <input type="text" name="firstName" class="form-control" placeholder="John" required>
                 </div>
                 <div class="form-group">
                   <label class="form-label">Last Name *</label>
-                  <input type="text" class="form-control" placeholder="Doe" required>
+                  <input type="text" name="lastName" class="form-control" placeholder="Doe" required>
                 </div>
               </div>
 
               <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px;">
                 <div class="form-group">
                   <label class="form-label">Corporate Email *</label>
-                  <input type="email" class="form-control" placeholder="john@enterprise.com" required>
+                  <input type="email" name="email" class="form-control" placeholder="john@enterprise.com" required>
                 </div>
                 <div class="form-group">
                   <label class="form-label">Phone Number</label>
-                  <input type="tel" class="form-control" placeholder="+1 (555) 000-0000">
+                  <input type="tel" name="phone" class="form-control" placeholder="+1 (555) 000-0000">
                 </div>
               </div>
 
               <div class="form-group">
                 <label class="form-label">Company / Organization *</label>
-                <input type="text" class="form-control" placeholder="e.g. Acme Health Technologies" required>
+                <input type="text" name="company" class="form-control" placeholder="e.g. Acme Health Technologies" required>
               </div>
 
               <div class="form-group">
                 <label class="form-label">Primary Service Practice</label>
-                <select class="form-control">
+                <select name="practice" class="form-control">
                   <option>Custom Software Development &amp; SaaS</option>
                   <option>SAP Security, GRC &amp; Access Governance</option>
                   <option>Cloud Migration &amp; DevOps Engineering (AWS/Azure/GCP)</option>
@@ -181,7 +182,7 @@
 
               <div class="form-group">
                 <label class="form-label">Approximate Project Budget Range</label>
-                <select class="form-control">
+                <select name="budget" class="form-control">
                   <option>$10,000 - $25,000</option>
                   <option>$25,000 - $50,000</option>
                   <option>$50,000 - $100,000</option>
@@ -191,7 +192,7 @@
 
               <div class="form-group">
                 <label class="form-label">Project Overview &amp; Technical Requirements *</label>
-                <textarea class="form-control" rows="3" placeholder="Describe your current tech stack, pain points, timeline requirements, or audit deadlines..." required></textarea>
+                <textarea name="message" class="form-control" rows="3" placeholder="Describe your current tech stack, pain points, timeline requirements, or audit deadlines..." required></textarea>
               </div>
 
               <button type="submit" class="btn btn-primary btn-sm" style="width: 100%; padding: 11px; margin-top: 6px;">
@@ -313,6 +314,49 @@
       </div>
     </div>
   </footer>
+
+  <!-- DISCOVERY SESSION MODAL -->
+  <div class="modal-overlay" id="discoveryModal" aria-hidden="true">
+    <div class="modal-content">
+      <button class="modal-close-btn" id="closeDiscoveryModal" aria-label="Close Modal">&times;</button>
+      <div class="badge-pill" style="margin-bottom: 10px;">30-Minute Architecture Discovery</div>
+      <h3 style="font-size: 1.4rem; margin-bottom: 10px;">Schedule Your Enterprise Consultation</h3>
+      <p style="font-size: 0.88rem; margin-bottom: 18px;">
+        Meet with a senior CASPRO solutions architect to discuss technical roadmaps, SAP GRC audits, cloud migration, or custom software specifications.
+      </p>
+
+      <form id="modalContactForm">
+        <input type="text" name="_gotcha" tabindex="-1" autocomplete="off" style="display: none;" aria-hidden="true">
+        <div class="form-group">
+          <label class="form-label">Full Name *</label>
+          <input type="text" name="fullName" class="form-control" placeholder="e.g. Sarah Jenkins" required>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Work Email *</label>
+          <input type="email" name="email" class="form-control" placeholder="sarah@company.com" required>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Primary Practice</label>
+          <select name="practice" class="form-control">
+            <option>Custom Software Development</option>
+            <option>SAP Security &amp; GRC Compliance</option>
+            <option>Cloud Migration &amp; DevOps</option>
+            <option>Enterprise AI &amp; Data Engineering</option>
+            <option>Technical SEO &amp; Organic Growth</option>
+            <option>Cybersecurity &amp; Zero-Trust Audit</option>
+            <option>IT Strategy Consulting &amp; Modernization</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Brief Project Summary or Questions</label>
+          <textarea name="message" class="form-control" rows="3" placeholder="Tell us about your current challenges, timeline, or objectives..."></textarea>
+        </div>
+        <button type="submit" class="btn btn-primary btn-sm" style="width: 100%; padding: 11px;">
+          Confirm Discovery Call Request
+        </button>
+      </form>
+    </div>
+  </div>
 
   <script src="js/main.js"></script>
 </body>
