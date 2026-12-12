@@ -300,9 +300,13 @@ router.post('/contact', contactRateLimiter, async (req, res) => {
       message: 'Thanks! We received your inquiry and will reply within 24 hours.',
     });
   } catch (err) {
-    return res.status(500).json({
+    const status = err && Number.isInteger(err.statusCode) ? err.statusCode : 500;
+    return res.status(status).json({
       success: false,
-      error: 'Unable to send message right now. Please call (346) 645-3445 directly.',
+      error:
+        status === 502 && err && err.message
+          ? err.message
+          : 'Unable to send message right now. Please call (346) 645-3445 directly.',
     });
   }
 });

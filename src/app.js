@@ -51,7 +51,7 @@ app.use(
         frameAncestors: ["'self'"],
         objectSrc: ["'none'"],
         baseUri: ["'self'"],
-        formAction: ["'self'", 'https://formsubmit.co'],
+        formAction: ["'self'", 'https://api.web3forms.com', 'https://formsubmit.co'],
         upgradeInsecureRequests: [],
       },
     },
@@ -102,6 +102,12 @@ app.use(
     },
   })
 );
+
+// Expose client-side Web3Forms key if configured in environment
+app.use((req, res, next) => {
+  res.locals.web3FormsKey = String(process.env.WEB3FORMS_ACCESS_KEY || '').trim();
+  next();
+});
 
 // Routes
 app.use('/api', apiRoutes);

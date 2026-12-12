@@ -205,4 +205,20 @@ test('public/js/main.js avoids honeypot input[type="text"] collision and _captch
   const mainJs = fs.readFileSync(path.join(__dirname, '..', 'public', 'js', 'main.js'), 'utf8');
   assert.doesNotMatch(mainJs, /input\[type="text"\]/);
   assert.doesNotMatch(mainJs, /_captcha/);
+  assert.match(mainJs, /api\.web3forms\.com\/submit/);
+});
+
+test('rendered HTML exposes caspro-web3forms-key meta when WEB3FORMS_ACCESS_KEY is set', async () => {
+  const prevKey = process.env.WEB3FORMS_ACCESS_KEY;
+  process.env.WEB3FORMS_ACCESS_KEY = 'demo-key-xyz';
+  const server = app.listen(0, '127.0.0.1');
+  await new Promise((resolve) => server.once('listening', resolve));
+  try {
+    const html = await (await fetch(`http://127.0.0.1:${server.address().port}/`)).text();
+    assert.match(html, /<meta name="caspro-web3forms-key" content="demo-key-xyz">/);
+  } finally {
+    if (prevKey === undefined) delete process.env.WEB3FORMS_ACCESS_KEY;
+    else process.env.WEB3FORMS_ACCESS_KEY = prevKey;
+    await new Promise((resolve) => server.close(resolve));
+  }
 });

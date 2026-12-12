@@ -323,22 +323,84 @@ function initModalHandling() {
 /* -------------------------------------------------------------------------- */
 /* Secure In-Page Form Submissions via Same-Origin Node.js API                */
 /* -------------------------------------------------------------------------- */
+const WEB3FORMS_SUBMIT_ENDPOINT = 'https://api.web3forms.com/submit';
 const FORMSUBMIT_DIRECT_ENDPOINT = 'https://formsubmit.co/ajax/casprollc2022@gmail.com';
+const EMAIL_PATTERN = /^[a-zA-Z0-9.!#$%&'*+/=?^_`{|}~-]+@[a-zA-Z0-9-]+(?:\.[a-zA-Z0-9-]+)+$/;
+
+function buildSubmissionSubject(payload) {
+  if (payload.formType === 'discovery') {
+    return `Discovery Call Request: ${payload.name || 'Prospective Client'} (${payload.service || 'Discovery'})`;
+  }
+  if (payload.formType === 'newsletter') {
+    return `New Newsletter Subscription: ${payload.email || ''}`;
+  }
+  return `New Enterprise Inquiry: ${payload.name || 'Prospective Client'} (${payload.company || 'Not provided'})`;
+}
+
+function validateClientPayload(payload) {
+  const email = String(payload.email || '').trim();
+  if (!EMAIL_PATTERN.test(email)) {
+    const err = new Error('Please enter a valid work or corporate email address.');
+    err.isValidation = true;
+    throw err;
+  }
+  if (payload.formType === 'contact' && String(payload.message || '').trim().length < 5) {
+    const err = new Error('Please describe how we can help you (at least 5 characters).');
+    err.isValidation = true;
+    throw err;
+  }
+}
+
+async function sendViaWeb3FormsBrowser(accessKey, payload) {
+  validateClientPayload(payload);
+
+  const web3Payload = {
+    access_key: accessKey,
+    subject: buildSubmissionSubject(payload),
+    from_name: 'CASPRO Website',
+    replyto: String(payload.email || '').trim(),
+    email: String(payload.email || '').trim(),
+  };
+
+  if (payload.name) web3Payload.name = payload.name;
+  if (payload.phone) web3Payload.phone = payload.phone;
+  if (payload.company) web3Payload.company = payload.company;
+  if (payload.service) web3Payload.service = payload.service;
+  if (payload.message) web3Payload.message = payload.message;
+  if (payload.sourcePage) web3Payload.source_page = payload.sourcePage;
+
+  const controller = typeof AbortController !== 'undefined' ? new AbortController() : null;
+  const timeoutId = controller ? setTimeout(() => controller.abort(), 12000) : null;
+
+  let response;
+  try {
+    response = await fetch(WEB3FORMS_SUBMIT_ENDPOINT, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        Accept: 'application/json',
+      },
+      body: JSON.stringify(web3Payload),
+      signal: controller ? controller.signal : undefined,
+    });
+  } finally {
+    if (timeoutId) clearTimeout(timeoutId);
+  }
+
+  const data = await response.json().catch(() => ({}));
+  if (!response.ok || data.success === false || data.success === 'false') {
+    throw new Error(data.message || 'Unable to send message via Web3Forms.');
+  }
+  return data;
+}
 
 async function sendDirectFormSubmit(payload) {
   if (payload._gotcha || payload.website) {
     return { success: true };
   }
 
-  const subject =
-    payload.formType === 'discovery'
-      ? `Discovery Call Request: ${payload.name || 'Prospective Client'} (${payload.service || 'Discovery'})`
-      : payload.formType === 'newsletter'
-        ? `New Newsletter Subscription: ${payload.email || ''}`
-        : `New Enterprise Inquiry: ${payload.name || 'Prospective Client'} (${payload.company || 'Not provided'})`;
-
   const directPayload = {
-    _subject: subject,
+    _subject: buildSubmissionSubject(payload),
     email: payload.email || '',
   };
 
@@ -365,9 +427,7 @@ async function sendDirectFormSubmit(payload) {
     });
   } catch (err) {
     if (err && err.name === 'AbortError') {
-      throw new Error(
-        'Email service timed out. Set WEB3FORMS_ACCESS_KEY in Vercel or call (346) 645-3445.'
-      );
+      throw new Error('Email service timed out. Please try again or call (346) 645-3445.');
     }
     throw err;
   } finally {
@@ -382,6 +442,24 @@ async function sendDirectFormSubmit(payload) {
 }
 
 async function postToBackend(payload) {
+  if (payload._gotcha || payload.website) {
+    return { success: true };
+  }
+
+  const web3Key =
+    document.querySelector('meta[name="caspro-web3forms-key"]')?.getAttribute('content')?.trim() || '';
+
+  if (web3Key) {
+    try {
+      return await sendViaWeb3FormsBrowser(web3Key, payload);
+    } catch (web3Err) {
+      if (web3Err && web3Err.isValidation) {
+        throw web3Err;
+      }
+      // Fall through to backend API / FormSubmit if browser call to Web3Forms was blocked
+    }
+  }
+
   let response = null;
   let data = {};
   let networkError = null;
@@ -409,7 +487,7 @@ async function postToBackend(payload) {
     throw new Error(data.error || 'Please check your form details and try again.');
   }
 
-  // If server upstream failed (e.g. 502/500/network), fall back directly via browser FormSubmit AJAX
+  // If server upstream failed (e.g. 502/503/500/network), fall back directly via browser FormSubmit AJAX
   if (networkError || !response || response.status >= 500 || response.status === 404) {
     return sendDirectFormSubmit(payload);
   }
