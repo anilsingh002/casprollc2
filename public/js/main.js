@@ -260,10 +260,32 @@ function initModalHandling() {
   const modalOverlay = document.getElementById('discoveryModal');
   const openBtns = document.querySelectorAll('.open-discovery-modal');
   const closeBtn = document.getElementById('closeDiscoveryModal');
+  const modalForm = document.getElementById('modalContactForm');
 
   if (!modalOverlay) return;
 
-  const openModal = () => {
+  const openModal = (triggerBtn) => {
+    if (modalForm && triggerBtn) {
+      modalForm.dataset.triggerLabel = triggerBtn.textContent.replace(/\s+/g, ' ').trim();
+      const practice = triggerBtn.getAttribute('data-practice');
+      const serviceSelect = modalForm.querySelector('#modalService, [name="service"]');
+      if (practice && serviceSelect) {
+        const normalizedPractice = practice.toLowerCase();
+        const matchedOption = Array.from(serviceSelect.options).find((opt) => {
+          const optText = opt.text.toLowerCase();
+          return (
+            opt.value === practice ||
+            opt.text === practice ||
+            optText.includes(normalizedPractice.split('&')[0].trim()) ||
+            normalizedPractice.includes(optText.split('&')[0].trim())
+          );
+        });
+        if (matchedOption) {
+          serviceSelect.value = matchedOption.value;
+        }
+      }
+    }
+
     modalOverlay.classList.add('active');
     modalOverlay.setAttribute('aria-hidden', 'false');
     document.body.style.overflow = 'hidden';
@@ -278,7 +300,7 @@ function initModalHandling() {
   openBtns.forEach((btn) => {
     btn.addEventListener('click', (e) => {
       e.preventDefault();
-      openModal();
+      openModal(btn);
     });
   });
 
@@ -317,10 +339,6 @@ async function sendDirectFormSubmit(payload) {
 
   const directPayload = {
     _subject: subject,
-    _template: 'table',
-    _captcha: 'false',
-    _replyto: payload.email || '',
-    _honey: '',
     email: payload.email || '',
   };
 
@@ -329,6 +347,7 @@ async function sendDirectFormSubmit(payload) {
   if (payload.company) directPayload.company = payload.company;
   if (payload.service) directPayload.service = payload.service;
   if (payload.message) directPayload.message = payload.message;
+  if (payload.sourcePage) directPayload.source_page = payload.sourcePage;
 
   const response = await fetch(FORMSUBMIT_DIRECT_ENDPOINT, {
     method: 'POST',
@@ -398,13 +417,13 @@ function initContactForms() {
       submitBtn.disabled = true;
       submitBtn.innerHTML = spinnerHtml;
 
-      const firstName = contactForm.querySelector('[name="firstName"], #contactFirstName, input[type="text"]')?.value || '';
-      const lastName = contactForm.querySelector('[name="lastName"], #contactLastName')?.value || '';
-      const email = contactForm.querySelector('[name="email"], #contactEmail, input[type="email"]')?.value || '';
-      const phone = contactForm.querySelector('[name="phone"], #contactPhone, input[type="tel"]')?.value || 'Not provided';
-      const company = contactForm.querySelector('[name="company"], #contactCompany')?.value || 'Not provided';
-      const service = contactForm.querySelector('[name="service"], #contactService, select')?.value || 'General Inquiry';
-      const message = contactForm.querySelector('[name="message"], #contactMessage, textarea')?.value || '';
+      const firstName = contactForm.querySelector('#contactFirstName, [name="firstName"]')?.value.trim() || '';
+      const lastName = contactForm.querySelector('#contactLastName, [name="lastName"]')?.value.trim() || '';
+      const email = contactForm.querySelector('#contactEmail, [name="email"]')?.value.trim() || '';
+      const phone = contactForm.querySelector('#contactPhone, [name="phone"]')?.value.trim() || 'Not provided';
+      const company = contactForm.querySelector('#contactCompany, [name="company"]')?.value.trim() || 'Not provided';
+      const service = contactForm.querySelector('#contactService, [name="service"]')?.value || 'General Inquiry';
+      const message = contactForm.querySelector('#contactMessage, [name="message"]')?.value.trim() || '';
       const gotcha = contactForm.querySelector('[name="website"]')?.value || '';
 
       const fullName = `${firstName} ${lastName}`.trim() || 'Prospective Client';
@@ -418,6 +437,7 @@ function initContactForms() {
         service,
         message,
         website: gotcha,
+        sourcePage: window.location.pathname || '/contact',
       })
         .then(() => {
           contactForm.reset();
@@ -445,19 +465,31 @@ function initContactForms() {
       submitBtn.disabled = true;
       submitBtn.innerHTML = spinnerHtml;
 
-      const name = modalForm.querySelector('[name="name"], #modalName, input[type="text"]')?.value || 'Prospective Client';
-      const email = modalForm.querySelector('[name="email"], #modalEmail, input[type="email"]')?.value || '';
-      const service = modalForm.querySelector('[name="service"], #modalService, select')?.value || 'Discovery Consultation';
-      const message = modalForm.querySelector('[name="message"], #modalMessage, textarea')?.value || '';
+      const name = modalForm.querySelector('#modalName, [name="name"]')?.value.trim() || 'Prospective Client';
+      const email = modalForm.querySelector('#modalEmail, [name="email"]')?.value.trim() || '';
+      const service = modalForm.querySelector('#modalService, [name="service"]')?.value || 'Discovery Consultation';
+      const message = modalForm.querySelector('#modalMessage, [name="message"]')?.value.trim() || '';
       const gotcha = modalForm.querySelector('[name="website"]')?.value || '';
+
+      const roiEstTime = document.getElementById('estTimeVal')?.innerText;
+      const roiEstCost = document.getElementById('estCostVal')?.innerText;
+      const triggerLabel = modalForm.dataset.triggerLabel || '';
+      const extraDetails = [
+        triggerLabel ? `Button: ${triggerLabel}` : '',
+        roiEstTime && roiEstCost ? `ROI Estimate: ${roiEstTime}, ${roiEstCost}` : '',
+      ]
+        .filter(Boolean)
+        .join(' | ');
+      const fullMessage = extraDetails ? `${message ? `${message}\n\n` : ''}[${extraDetails}]` : message;
 
       postToBackend({
         formType: 'discovery',
         name,
         email,
         service,
-        message,
+        message: fullMessage,
         website: gotcha,
+        sourcePage: window.location.pathname || '/',
       })
         .then(() => {
           modalForm.reset();
@@ -556,7 +588,10 @@ function showToast(message, type = 'info') {
     iconSvg = `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#ef4444" stroke-width="2"><circle cx="12" cy="12" r="10"></circle><line x1="15" y1="9" x2="9" y2="15"></line><line x1="9" y1="9" x2="15" y2="15"></line></svg>`;
   }
 
-  toast.innerHTML = `${iconSvg} <span>${message}</span>`;
+  toast.innerHTML = iconSvg;
+  const textSpan = document.createElement('span');
+  textSpan.textContent = message;
+  toast.appendChild(textSpan);
   container.appendChild(toast);
 
   setTimeout(() => {

@@ -135,7 +135,7 @@ router.post('/contact', contactRateLimiter, async (req, res) => {
     }
 
     // Reject non-string primitive abuse (prototype/nested object payloads)
-    for (const key of ['formType', 'name', 'email', 'phone', 'company', 'service', 'message', 'website', '_gotcha']) {
+    for (const key of ['formType', 'name', 'email', 'phone', 'company', 'service', 'message', 'sourcePage', 'website', '_gotcha']) {
       if (body[key] !== undefined && typeof body[key] !== 'string') {
         return res.status(400).json({ success: false, error: 'Invalid field format.' });
       }
@@ -161,6 +161,7 @@ router.post('/contact', contactRateLimiter, async (req, res) => {
     const companyName = sanitizeText(body.company || 'Not provided', 120);
     const service = sanitizeText(body.service || 'General Inquiry', 120);
     const message = sanitizeText(body.message || '', 2500, true);
+    const sourcePage = sanitizeText(body.sourcePage || '/', 200);
 
     if (formType !== 'newsletter' && !name) {
       return res.status(400).json({
@@ -184,12 +185,14 @@ router.post('/contact', contactRateLimiter, async (req, res) => {
         email,
         area_of_interest: service,
         project_summary: message || 'Not provided',
+        source_page: sourcePage,
         target_sla: company.sla,
       };
     } else if (formType === 'newsletter') {
       payload = {
         _subject: `New Newsletter Subscription: ${email}`,
         email,
+        source_page: sourcePage,
         subscription: 'Enterprise Tech Insights',
       };
     } else {
@@ -201,6 +204,7 @@ router.post('/contact', contactRateLimiter, async (req, res) => {
         company: companyName,
         service,
         how_we_can_help: message,
+        source_page: sourcePage,
         target_sla: company.sla,
       };
     }
@@ -225,13 +229,8 @@ router.post('/contact', contactRateLimiter, async (req, res) => {
         Origin: BASE_URL,
         Referer: `${BASE_URL}/contact`,
       },
-      body: JSON.stringify({
-        ...payload,
-        _template: 'table',
-        _captcha: 'false',
-        _replyto: email,
-        _honey: '',
-      }),
+      body: JSON.stringify(payload),
+      signal: AbortSignal.timeout(9000),
     });
 
     const data = await upstream.json().catch(() => ({}));
