@@ -34,10 +34,6 @@ function cleanField(value, maxLength = 2000) {
  * @returns {Promise<Record<string, unknown>>}
  */
 async function parseRequestBody(req) {
-  if (Buffer.isBuffer(req.body)) {
-    const raw = req.body.toString('utf8').trim();
-    return raw ? JSON.parse(raw) : {};
-  }
   if (req.body && typeof req.body === 'object') {
     return req.body;
   }
@@ -137,13 +133,9 @@ function validatePayload(payload) {
  */
 function resolveSmtpConfig(env = process.env) {
   const user = cleanField(env.SMTP_USER || env.GMAIL_USER, 254);
-  const rawPass = cleanField(env.SMTP_PASS || env.GMAIL_APP_PASSWORD, 500);
+  const pass = cleanField(env.SMTP_PASS || env.GMAIL_APP_PASSWORD, 500);
   const inferredHost = user.toLowerCase().endsWith('@gmail.com') ? 'smtp.gmail.com' : '';
   const host = cleanField(env.SMTP_HOST || inferredHost, 255);
-  const pass =
-    host.toLowerCase() === 'smtp.gmail.com' && /^[a-z0-9]{4}(?: [a-z0-9]{4}){3}$/i.test(rawPass)
-      ? rawPass.replace(/ /g, '')
-      : rawPass;
   const port = Number.parseInt(env.SMTP_PORT || '465', 10) || 465;
   const secure = env.SMTP_SECURE ? env.SMTP_SECURE === 'true' : port === 465;
   const to = cleanField(env.CONTACT_TO_EMAIL || DEFAULT_RECIPIENT, 254);
@@ -275,9 +267,8 @@ function createSendEmailHandler({
       res.end(
         JSON.stringify({
           ok: false,
-          code: 'SMTP_NOT_CONFIGURED',
           error:
-            'SMTP email credentials are not configured on the server. Set SMTP_HOST, SMTP_USER, and SMTP_PASS in .env or Vercel Environment Variables.',
+            'SMTP email credentials are not configured on the server. Set SMTP_HOST, SMTP_USER, and SMTP_PASS in Vercel Environment Variables.',
         })
       );
       return;

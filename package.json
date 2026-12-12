@@ -4,8 +4,6 @@
   "private": true,
   "description": "CASPRO LLC enterprise website with Vercel serverless SMTP email handler",
   "scripts": {
-    "start": "node server.js",
-    "dev": "node server.js",
     "test": "node tests/send-email.test.js"
   },
   "dependencies": {

@@ -1,7 +1,6 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
-const os = require('node:os');
 const path = require('node:path');
 
 const {
@@ -9,7 +8,6 @@ const {
   resolveSmtpConfig,
   buildEmailMessage,
 } = require('../api/send-email');
-const { createAppServer, loadDotEnv, resolveStaticFile } = require('../server');
 
 function createMockRes() {
   return {
@@ -212,7 +210,6 @@ test('returns 500 when SMTP credentials are not configured', async () => {
   );
 
   assert.equal(res.statusCode, 500);
-  assert.equal(res.json().code, 'SMTP_NOT_CONFIGURED');
   assert.match(res.json().error, /SMTP email credentials are not configured/);
 });
 
@@ -246,75 +243,12 @@ test('returns 502 when SMTP sendMail fails', async () => {
 test('resolveSmtpConfig infers Gmail host and defaults recipient', () => {
   const config = resolveSmtpConfig({
     SMTP_USER: 'casprollc2022@gmail.com',
-    SMTP_PASS: 'abcd efgh ijkl mnop',
+    SMTP_PASS: 'secret',
   });
   assert.equal(config.host, 'smtp.gmail.com');
   assert.equal(config.port, 465);
   assert.equal(config.secure, true);
-  assert.equal(config.auth.pass, 'abcdefghijklmnop');
   assert.equal(config.to, 'casprollc2022@gmail.com');
-});
-
-test('local server serves clean URLs, blocks sensitive files, and routes /api/send-email', async () => {
-  const sentMessages = [];
-  const server = createAppServer({
-    sendEmailHandler: createSendEmailHandler({
-      env: VALID_ENV,
-      createTransport: () => ({
-        async sendMail(mail) {
-          sentMessages.push(mail);
-        },
-      }),
-    }),
-  });
-
-  await new Promise((resolve) => server.listen(0, '127.0.0.1', resolve));
-  const { port } = server.address();
-  const baseUrl = `http://127.0.0.1:${port}`;
-
-  try {
-    const contactRes = await fetch(`${baseUrl}/contact`);
-    assert.equal(contactRes.status, 200);
-    assert.match(await contactRes.text(), /id="contactForm"/);
-
-    const blockedRes = await fetch(`${baseUrl}/server.js`);
-    assert.equal(blockedRes.status, 404);
-
-    const emailRes = await fetch(`${baseUrl}/api/send-email`, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        formType: 'discovery',
-        fullName: 'Local Test',
-        email: 'local@example.com',
-        message: 'Testing local server',
-      }),
-    });
-    assert.equal(emailRes.status, 200);
-    assert.equal((await emailRes.json()).ok, true);
-    assert.equal(sentMessages.length, 1);
-  } finally {
-    await new Promise((resolve) => server.close(resolve));
-  }
-});
-
-test('loadDotEnv parses .env entries without overriding existing environment variables', () => {
-  const tmpFile = path.join(os.tmpdir(), `caspro-env-${Date.now()}.env`);
-  fs.writeFileSync(tmpFile, '# comment\nSMTP_USER="from-file@gmail.com"\nSMTP_PASS=\'secret\'\n', 'utf8');
-  try {
-    const target = { SMTP_USER: 'already-set@gmail.com' };
-    loadDotEnv(tmpFile, target);
-    assert.equal(target.SMTP_USER, 'already-set@gmail.com');
-    assert.equal(target.SMTP_PASS, 'secret');
-  } finally {
-    fs.unlinkSync(tmpFile);
-  }
-});
-
-test('resolveStaticFile blocks internal paths', () => {
-  assert.equal(resolveStaticFile('/.env'), null);
-  assert.equal(resolveStaticFile('/api/send-email.js'), null);
-  assert.ok(resolveStaticFile('/contact'));
 });
 
 test('all HTML pages with .open-discovery-modal include #discoveryModal and named inputs', () => {

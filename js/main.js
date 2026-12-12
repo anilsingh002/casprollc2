@@ -315,99 +315,12 @@ function initContactForms() {
   }
 }
 
-const STATIC_EMAIL_FALLBACK_ENDPOINT = 'https://formsubmit.co/ajax/casprollc2022@gmail.com';
-
 /**
- * Checks whether an /api/send-email failure means the backend is absent or unconfigured,
- * in which case static-hosting fallback delivery should be attempted.
- */
-function shouldFallbackToStaticEmail(response, result) {
-  if (!response) return true;
-  if ([404, 405, 501].includes(response.status)) return true;
-  if (response.status === 500 && result && result.code === 'SMTP_NOT_CONFIGURED') return true;
-  return false;
-}
-
-/**
- * Builds a clean FormSubmit AJAX payload for static hosting fallback.
- */
-function buildStaticFallbackPayload(payload) {
-  const formType = payload.formType || 'discovery';
-  const fullName =
-    formType === 'contact'
-      ? `${payload.firstName || ''} ${payload.lastName || ''}`.trim()
-      : payload.fullName || '';
-
-  const subject =
-    formType === 'newsletter'
-      ? `[CASPRO Newsletter] ${payload.email || ''}`
-      : formType === 'contact'
-        ? `[CASPRO RFP / Contact] ${fullName}${payload.company ? ` (${payload.company})` : ''}`
-        : `[CASPRO Discovery Request] ${fullName}`;
-
-  const body = {
-    _subject: subject,
-    _template: 'table',
-    _captcha: 'false',
-    _replyto: payload.email || '',
-    _honey: '',
-    'Submission Type': formType,
-    email: payload.email || '',
-  };
-
-  if (fullName) body['Full Name'] = fullName;
-  if (payload.phone) body['Phone'] = payload.phone;
-  if (payload.company) body['Company'] = payload.company;
-  if (payload.practice) body['Primary Practice'] = payload.practice;
-  if (payload.budget) body['Budget Range'] = payload.budget;
-  if (payload.message) body['Message'] = payload.message;
-  if (payload.triggerLabel) body['CTA Trigger'] = payload.triggerLabel;
-  if (payload.sourcePage) body['Source Page'] = payload.sourcePage;
-
-  return body;
-}
-
-/**
- * Sends form data via FormSubmit's JSON AJAX endpoint without opening any email client.
- */
-async function sendViaStaticFallback(payload) {
-  if (payload._gotcha) {
-    return { ok: true };
-  }
-
-  const response = await fetch(STATIC_EMAIL_FALLBACK_ENDPOINT, {
-    method: 'POST',
-    headers: {
-      'Content-Type': 'application/json',
-      Accept: 'application/json',
-    },
-    body: JSON.stringify(buildStaticFallbackPayload(payload)),
-  });
-
-  const result = await response.json().catch(() => ({}));
-  const isSuccess = response.ok && (result.success === true || result.success === 'true');
-  if (!isSuccess) {
-    throw new Error(result.message || 'Unable to send email right now. Please try again.');
-  }
-  return result;
-}
-
-/**
- * Wires a form element to submit JSON directly to /api/send-email, with automatic
- * background fallback for static hosting (never opening an external email client).
+ * Wires a form element to submit JSON directly to the /api/send-email endpoint.
  */
 function attachEmailSubmission(form, { formType, loadingText, successMessage, onSuccess }) {
   form.addEventListener('submit', async (e) => {
     e.preventDefault();
-
-    if (window.location.protocol === 'file:') {
-      showToast(
-        'Cannot send email directly from a file:// URL. Run "npm start" and open http://localhost:3000.',
-        'error'
-      );
-      return;
-    }
-
     const submitBtn = form.querySelector('button[type="submit"]');
     const originalText = submitBtn ? submitBtn.innerText : '';
 
@@ -416,11 +329,7 @@ function attachEmailSubmission(form, { formType, loadingText, successMessage, on
       submitBtn.disabled = true;
     }
 
-    const rawEntries = Object.fromEntries(new FormData(form).entries());
-    const payload = {};
-    for (const [key, value] of Object.entries(rawEntries)) {
-      payload[key] = typeof value === 'string' ? value.trim() : value;
-    }
+    const payload = Object.fromEntries(new FormData(form).entries());
     payload.formType = formType;
     payload.sourcePage = window.location.pathname || '/';
     if (form.dataset.triggerLabel) {
@@ -428,30 +337,18 @@ function attachEmailSubmission(form, { formType, loadingText, successMessage, on
     }
 
     try {
-      let response = null;
-      let result = {};
-      let networkError = null;
+      const response = await fetch('/api/send-email', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          Accept: 'application/json',
+        },
+        body: JSON.stringify(payload),
+      });
 
-      try {
-        response = await fetch('/api/send-email', {
-          method: 'POST',
-          headers: {
-            'Content-Type': 'application/json',
-            Accept: 'application/json',
-          },
-          body: JSON.stringify(payload),
-        });
-        result = await response.json().catch(() => ({}));
-      } catch (fetchErr) {
-        networkError = fetchErr;
-      }
-
-      if (!response || !response.ok || !result.ok) {
-        if (networkError || shouldFallbackToStaticEmail(response, result)) {
-          await sendViaStaticFallback(payload);
-        } else {
-          throw new Error(result.error || 'Unable to send your request right now. Please try again.');
-        }
+      const result = await response.json().catch(() => ({}));
+      if (!response.ok || !result.ok) {
+        throw new Error(result.error || 'Unable to send your request right now. Please try again.');
       }
 
       form.reset();
@@ -521,11 +418,10 @@ function showToast(message, type = 'info') {
   toast.appendChild(textSpan);
   container.appendChild(toast);
 
-  const durationMs = type === 'error' ? 7000 : 4500;
   setTimeout(() => {
     toast.style.transition = 'all 0.4s ease';
     toast.style.opacity = '0';
     toast.style.transform = 'translateX(100%)';
     setTimeout(() => toast.remove(), 400);
-  }, durationMs);
+  }, 4500);
 }
