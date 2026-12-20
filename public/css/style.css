@@ -88,6 +88,11 @@ html {
   overflow-x: hidden;
 }
 
+/* Form controls don't inherit the page font by default (they fall back to Arial) */
+button, input, select, textarea {
+  font-family: inherit;
+}
+
 body.nav-open {
   overflow: hidden;
 }
@@ -324,7 +329,7 @@ code {
 
 .btn-primary {
   background-color: #FFFFFF;
-  color: #1E262A;
+  color: #000000;
   border-color: #FFFFFF;
   box-shadow: 0 4px 16px rgba(0, 0, 0, 0.45);
 }

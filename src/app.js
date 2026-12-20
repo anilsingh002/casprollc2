@@ -1,4 +1,6 @@
 const path = require('path');
+const fs = require('fs');
+const crypto = require('crypto');
 const express = require('express');
 const helmet = require('helmet');
 const compression = require('compression');
@@ -103,9 +105,31 @@ app.use(
   })
 );
 
+// Cache-busting version for CSS/JS: a hash of their contents, so browsers
+// fetch fresh files after every deploy despite the 7-day static cache
+const assetVersion = (() => {
+  // Vercel exposes the deployed commit; it changes on every deploy
+  const commitSha = String(process.env.VERCEL_GIT_COMMIT_SHA || '').trim();
+  if (commitSha) return commitSha.slice(0, 10);
+
+  const hash = crypto.createHash('sha1');
+  let readAny = false;
+  for (const file of ['css/style.css', 'js/main.js', 'js/analytics.js']) {
+    try {
+      hash.update(fs.readFileSync(path.join(publicDir, file)));
+      readAny = true;
+    } catch (err) {
+      // file not bundled with this function; fall through
+    }
+  }
+  if (!readAny) hash.update(String(Date.now()));
+  return hash.digest('hex').slice(0, 10);
+})();
+
 // Expose client-side Web3Forms key if configured in environment
 app.use((req, res, next) => {
   res.locals.web3FormsKey = String(process.env.WEB3FORMS_ACCESS_KEY || '').trim();
+  res.locals.assetVersion = assetVersion;
   next();
 });
 
