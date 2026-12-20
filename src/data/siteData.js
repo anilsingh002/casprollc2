@@ -9,10 +9,8 @@ const company = {
   shortName: 'CASPRO',
   brandTitle: 'CASPRO Consulting',
   tagline: 'Consulting & Services Pro',
-  phoneDisplay: '(346) 645-3445',
-  phoneHref: 'tel:3466453445',
-  phoneSchema: '+1-346-645-3445',
-  email: 'casprollc2022@gmail.com',
+  email: 'casprollc2022@gmail.com', // form delivery address
+  displayEmail: 'info@casprollc.com', // shown on contact page and footer
   location: 'Houston, TX, USA',
   address: {
     locality: 'Houston',
@@ -263,7 +261,6 @@ function buildGlobalGraph() {
       },
       contactPoint: {
         '@type': 'ContactPoint',
-        telephone: company.phoneSchema,
         contactType: 'customer service',
         email: company.email,
         areaServed: 'Worldwide',
@@ -347,7 +344,6 @@ function buildJsonLd(pageKey) {
       name: `${company.shortName} LLC - ${company.tagline}`,
       image: company.ogImageUrl,
       url: `${BASE_URL}/`,
-      telephone: company.phoneSchema,
       email: company.email,
       priceRange: '$$$$',
       areaServed: ['United States', 'Houston TX', 'North America', 'Worldwide'],

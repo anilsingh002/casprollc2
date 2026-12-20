@@ -45,7 +45,7 @@
   --accent-cyan: #F3991E;
   --accent-blue: #F4A12E;
   --accent-purple: #FF9400;
-  --accent-emerald: #10b981;
+  --accent-emerald: #F3991E;
   --accent-amber: #FF9400;
 
   --gradient-primary: linear-gradient(90deg, #FFFFFF 0%, #F4A12E 52%, #FF9400 100%);
@@ -508,7 +508,7 @@ code {
 }
 
 .badge-icon-box.cyan { background: rgba(243, 153, 30, 0.16); color: var(--accent-orange); }
-.badge-icon-box.emerald { background: rgba(16, 185, 129, 0.15); color: var(--accent-emerald); }
+.badge-icon-box.emerald { background: rgba(243, 153, 30, 0.15); color: var(--accent-emerald); }
 
 .badge-text-title {
   font-size: 0.84rem;

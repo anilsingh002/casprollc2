@@ -57,7 +57,7 @@ function createRateLimiter({ windowMs = 15 * 60 * 1000, max = 12 } = {}) {
     if (current.count >= max) {
       return res.status(429).json({
         success: false,
-        error: 'Too many requests. Please wait a few minutes or call (346) 645-3445 directly.',
+        error: 'Too many requests. Please wait a few minutes and try again.',
       });
     }
 

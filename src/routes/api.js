@@ -291,7 +291,7 @@ router.post('/contact', contactRateLimiter, async (req, res) => {
         code: 'UPSTREAM_DELIVERY_FAILED',
         error:
           data.message ||
-          'Message delivery failed upstream. Please call (346) 645-3445 or email us directly.',
+          'Message delivery failed upstream. Please email us directly.',
       });
     }
 
@@ -306,7 +306,7 @@ router.post('/contact', contactRateLimiter, async (req, res) => {
       error:
         status === 502 && err && err.message
           ? err.message
-          : 'Unable to send message right now. Please call (346) 645-3445 directly.',
+          : 'Unable to send message right now. Please try again shortly.',
     });
   }
 });

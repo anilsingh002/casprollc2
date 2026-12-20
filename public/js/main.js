@@ -427,7 +427,7 @@ async function sendDirectFormSubmit(payload) {
     });
   } catch (err) {
     if (err && err.name === 'AbortError') {
-      throw new Error('Email service timed out. Please try again or call (346) 645-3445.');
+      throw new Error('Email service timed out. Please try again shortly.');
     }
     throw err;
   } finally {
@@ -436,7 +436,7 @@ async function sendDirectFormSubmit(payload) {
 
   const data = await response.json().catch(() => ({}));
   if (!response.ok || data.success === false || data.success === 'false') {
-    throw new Error(data.message || 'Unable to send message right now. Please call (346) 645-3445 directly.');
+    throw new Error(data.message || 'Unable to send message right now. Please try again shortly.');
   }
   return data;
 }
@@ -540,7 +540,7 @@ function initContactForms() {
         .catch((err) => {
           showToast(
             (err && err.message) ||
-              'Sorry, your message could not be sent. Please call (346) 645-3445 or email us directly.',
+              'Sorry, your message could not be sent. Please email us directly.',
             'error'
           );
         })
@@ -598,7 +598,7 @@ function initContactForms() {
         .catch((err) => {
           showToast(
             (err && err.message) ||
-              'Sorry, your message could not be sent. Please call (346) 645-3445 or email us directly.',
+              'Sorry, your message could not be sent. Please email us directly.',
             'error'
           );
         })
@@ -631,7 +631,7 @@ function initContactForms() {
         .catch((err) => {
           showToast(
             (err && err.message) ||
-              'Sorry, your subscription could not be sent. Please call (346) 645-3445 or email us directly.',
+              'Sorry, your subscription could not be sent. Please email us directly.',
             'error'
           );
         })
@@ -677,7 +677,7 @@ function showToast(message, type = 'info') {
 
   let iconSvg = `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#F3991E" stroke-width="2"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 14 14"></polyline></svg>`;
   if (type === 'success') {
-    iconSvg = `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#10b981" stroke-width="2"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path><polyline points="22 4 12 14.01 9 11.01"></polyline></svg>`;
+    iconSvg = `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#F3991E" stroke-width="2"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path><polyline points="22 4 12 14.01 9 11.01"></polyline></svg>`;
   } else if (type === 'error') {
     iconSvg = `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#ef4444" stroke-width="2"><circle cx="12" cy="12" r="10"></circle><line x1="15" y1="9" x2="9" y2="15"></line><line x1="9" y1="9" x2="15" y2="15"></line></svg>`;
   }

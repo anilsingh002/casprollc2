@@ -198,7 +198,6 @@ router.get('/llms.txt', (req, res) => {
 ## Key Facts
 - **Company**: ${company.legalName} (${company.shortName})
 - **Location**: ${company.location}
-- **Phone**: ${company.phoneDisplay}
 - **Email**: ${company.email}
 - **Response SLA**: ${company.sla}
 - **Squad Onboarding**: ${company.onboardingTime}
@@ -253,7 +252,6 @@ ${serviceLines}
 
 ## Contact
 - Website: ${BASE_URL}/
-- Phone: ${company.phoneDisplay}
 - Email: ${company.email}
 - Address: ${company.location}
 `;
@@ -265,7 +263,6 @@ ${serviceLines}
 // RFC 9116 Security Contact File
 router.get('/.well-known/security.txt', (req, res) => {
   const txt = `Contact: mailto:${company.email}
-Contact: tel:${company.phoneSchema}
 Expires: 2027-12-31T23:59:59.000Z
 Preferred-Languages: en
 Canonical: ${BASE_URL}/.well-known/security.txt
